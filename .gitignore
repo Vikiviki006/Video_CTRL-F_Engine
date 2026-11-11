@@ -1,18 +1,26 @@
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
+backend/.venv/
 
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
-# Node / frontend build artefacts
+# Node / legacy React build artefacts
 node_modules/
 dist/
 *.tsbuildinfo
 
-# Environment variables
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+!supabase/.env.supabase.example
+supabase/.env
 
 # IDE
 .vscode/
@@ -25,19 +33,26 @@ dist/
 .DS_Store
 Thumbs.db
 
-# --- Indexed media / derived artefacts ---
-# backend/data/ holds uploaded videos, generated keyframe thumbnails and FFmpeg
-# clips (MEDIA_ROOT/FRAME_ROOT/CLIP_ROOT resolve relative to the backend CWD, so
-# a native run writes there). These are large, regenerable from a re-upload, and
-# machine-specific; committing them would add ~90 MB of video to history.
+# --- Indexed / derived media ------------------------------------------------
+# Uploaded videos, keyframe thumbnails, FFmpeg clips and HuggingFace model
+# weights are large, machine-specific and regenerable.
+backend/data/
+data/media/
+data/frames/
+data/clips/
+data/models/
+*.safetensors
 
+# --- Generated experiment artefacts -----------------------------------------
+# Reproducible from experiments/evaluation/*.py and experiments/visualization/*.py.
+# The directory itself is kept via experiments/results/.gitkeep.
+experiments/results/*.csv
+experiments/results/*.json
+experiments/results/SUMMARY.md
+experiments/results/figures/
 
-# --- Generated experiment artefacts ---
-# These are reproducible from experiments/evaluation/evaluate_retrieval.py and
-# the experiments/visualization/plot_*.py scripts. Committing them would put
-# multi-megabyte figures in history and invite stale copies being read as
-# current results. The source CSVs stay ignored; the directory itself is kept
-# via experiments/results/.gitkeep.
+# Streamlit
+.streamlit/secrets.toml
 
 # Local bootstrap logs
 scripts/*.log

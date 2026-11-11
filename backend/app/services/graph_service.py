@@ -612,26 +612,32 @@ def _embeddings_matrix(frames: List[Dict[str, Any]]) -> np.ndarray:
     was inserted without an embedding) become zero rows. A zero row is never
     similar to anything, so it simply produces no ``SIMILAR_TO`` edges rather
     than a bogus one.
+
+    The dimension is discovered from the first non-null embedding **before**
+    building the rows. Skipping null rows instead would shift every later index
+    relative to ``frame_nodes`` and attach similarity edges to the wrong frames.
     """
-    dim = None
+    dimension = 0
+    for spec in frames:
+        embedding = spec.get("embedding")
+        if embedding is not None:
+            dimension = int(np.asarray(embedding).shape[0])
+            break
+    if dimension == 0:
+        return np.zeros((0, 0), dtype=np.float32)
+
     rows: List[np.ndarray] = []
     for spec in frames:
-        emb = spec.get("embedding")
-        if emb is None:
-            if dim is None:
-                continue
-            rows.append(np.zeros(dim, dtype=np.float32))
+        embedding = spec.get("embedding")
+        if embedding is None:
+            rows.append(np.zeros(dimension, dtype=np.float32))
             continue
-        vec = np.asarray(emb, dtype=np.float32)
-        if dim is None:
-            dim = vec.shape[0]
-        if vec.shape[0] != dim:
+        vector = np.asarray(embedding, dtype=np.float32)
+        if vector.shape[0] != dimension:
             raise ValueError(
-                f"inconsistent embedding dimension: expected {dim}, got {vec.shape[0]}"
+                f"inconsistent embedding dimension: expected {dimension}, got {vector.shape[0]}"
             )
-        rows.append(vec)
-    if not rows:
-        return np.zeros((0, 0), dtype=np.float32)
+        rows.append(vector)
     return np.vstack(rows)
 
 
@@ -971,7 +977,9 @@ def expand_from_seeds(
         if len(visited) >= node_limit:
             expansion.truncated_nodes = True
             break
-        if frontier:
+        if frontier and depth == depth_limit:
+            # There are unexplored neighbours at the next level, but the hard
+            # depth cap forbids following them.
             expansion.truncated_depth = True
 
     return expansion

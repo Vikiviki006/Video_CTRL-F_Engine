@@ -99,8 +99,7 @@ def process_and_store_embeddings(
     Also writes thumbnails to disk.
     """
     model = get_model_service()
-    Path(settings.FRAME_ROOT).mkdir(parents=True, exist_ok=True)
-    video_frame_dir = Path(settings.FRAME_ROOT) / str(video_id)
+    video_frame_dir = settings.frame_root_path / str(video_id)
     video_frame_dir.mkdir(parents=True, exist_ok=True)
 
     batch_size = settings.BATCH_SIZE
@@ -136,7 +135,9 @@ def process_and_store_embeddings(
             db.add(frame)
             total_inserted += 1
 
-        db.commit()
+        # FLUSH, not commit. The caller owns the transaction so a failure while
+        # building the graph cannot leave a half-indexed video behind.
+        db.flush()
         logger.info(f"Embedded batch {i // batch_size + 1} | frames={len(batch)}")
 
     return total_inserted

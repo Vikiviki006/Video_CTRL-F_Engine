@@ -5,7 +5,7 @@ import pytest
 
 
 SPEC = importlib.util.spec_from_file_location(
-    "evaluate", Path(__file__).parents[2] / "experiments" / "evaluate.py"
+    "evaluate", Path(__file__).parents[2] / "experiments" / "legacy" / "evaluate.py"
 )
 evaluate = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(evaluate)

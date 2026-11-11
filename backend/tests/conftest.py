@@ -115,8 +115,9 @@ def _pgvector_available() -> bool:
     try:
         import sqlalchemy
 
+        settings = get_settings()
         engine = sqlalchemy.create_engine(
-            get_settings().DATABASE_URL, connect_args={"connect_timeout": 3}
+            settings.effective_database_url, connect_args={"connect_timeout": 3}
         )
         with engine.connect() as conn:
             from sqlalchemy import text

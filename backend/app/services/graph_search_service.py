@@ -32,7 +32,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.constants import FRAMES_MEDIA_PREFIX
 from app.core.logging import setup_logging
+from app.db.vector import cosine_distance_sql
 from app.schemas.graph import (
     GraphSearchRequest,
     GraphSearchResponse,
@@ -49,19 +51,24 @@ logger = setup_logging()
 settings = get_settings()
 
 
-# The candidate query is byte-identical in shape to the one in search_service,
+# The candidate query is identical in shape to the one in search_service,
 # differing only in the LIMIT (a fixed pool rather than top_k * 3) and in
 # selecting the embedding back so the vector stage can be re-scored locally.
 # Keeping one SQL text for both paths is what makes the ablation a controlled
 # comparison.
+#
+# The vector type is qualified from the live catalog (Supabase uses the
+# `extensions` schema). It is resolved per call, never at import time, so
+# importing the app does not require a database.
 # NOTE ON THE CAST SYNTAX
 # -----------------------
-# `CAST(:emb AS vector)`, not `:emb::vector`. SQLAlchemy's `text()` bind-param
-# regex is `(?<![:\w$]):(\w+)(?!:)`; the `(?!:)` lookahead deliberately skips
-# PostgreSQL's `::` cast operator, so in `:emb::vector` the parameter is never
-# bound and the literal `:emb` reaches the server as `syntax error at or near
-# ":"`. `CAST(...)` is equivalent SQL and binds correctly. The identical bug was
-# present in the frozen `search_service` baseline and is fixed there too.
+# `CAST(:emb AS <schema>.vector)`, not `:emb::vector`. SQLAlchemy's `text()`
+# bind-param regex is `(?<![:\w$]):(\w+)(?!:)`; the `(?!:)` lookahead
+# deliberately skips PostgreSQL's `::` cast operator, so in `:emb::vector` the
+# parameter is never bound and the literal `:emb` reaches the server as
+# `syntax error at or near ":"`. `CAST(...)` is equivalent SQL and binds
+# correctly. The identical bug was present in the frozen `search_service`
+# baseline and is fixed there too.
 _CANDIDATE_SQL = """
     SELECT
         f.id AS frame_id,
@@ -69,16 +76,16 @@ _CANDIDATE_SQL = """
         v.original_filename AS video_name,
         f.timestamp_seconds,
         f.thumbnail_path,
-        1 - (f.embedding <=> CAST(:emb AS vector)) AS vector_score
+        1 - ({distance}) AS vector_score
     FROM video_frames f
     JOIN videos v ON v.id = f.video_id
     WHERE v.status = 'ready'
-      AND 1 - (f.embedding <=> CAST(:emb AS vector)) >= :min_score
+      AND 1 - ({distance}) >= :min_score
       AND f.embedding IS NOT NULL
 """
 
 _CANDIDATE_TAIL = """
-    ORDER BY f.embedding <=> CAST(:emb AS vector) ASC
+    ORDER BY {distance} ASC
     LIMIT :limit
 """
 
@@ -87,17 +94,18 @@ def _fetch_candidates(
     db: Session, query_embedding: List[float], request: GraphSearchRequest
 ) -> List[Dict[str, Any]]:
     """Vector candidate retrieval. Same operator, same filter as /search."""
+    distance = cosine_distance_sql("f.embedding", "emb")
     pool_size = request.top_k * settings.GRAPH_CANDIDATE_MULTIPLIER
     params: Dict[str, Any] = {
         "emb": str(query_embedding),
         "limit": pool_size,
         "min_score": request.min_score,
     }
-    sql = _CANDIDATE_SQL
+    sql = _CANDIDATE_SQL.format(distance=distance)
     if request.video_id:
         sql += " AND f.video_id = :video_id"
         params["video_id"] = str(request.video_id)
-    sql += _CANDIDATE_TAIL
+    sql += _CANDIDATE_TAIL.format(distance=distance)
 
     rows = db.execute(text(sql), params).mappings().all()
     out: List[Dict[str, Any]] = []
@@ -122,7 +130,7 @@ def _thumbnail_url(video_id: Any, thumbnail_path: str) -> str:
     and reconstructed from the video id and the basename, which is what the
     static mount under ``/media/frames`` expects.
     """
-    return f"/media/frames/{video_id}/{_thumbnail_basename(thumbnail_path)}"
+    return f"{FRAMES_MEDIA_PREFIX}/{video_id}/{_thumbnail_basename(thumbnail_path)}"
 
 
 def _thumbnail_basename(thumbnail_path: str) -> str:
@@ -195,10 +203,23 @@ def graph_search(
 
     # --- stage 4: scoring and re-ranking ----------------------------------
     t0 = time.perf_counter()
+    # ``graph_depth=0`` must be a true vector-only baseline. Passing the
+    # production weights would still add the temporal and confidence terms, so
+    # the "baseline" would not equal ``POST /api/v1/search``. An explicit
+    # ``config`` (evaluation ablation) always wins.
+    effective_config = config
+    if effective_config is None and depth == 0:
+        effective_config = RankingConfig(
+            name="vector_only",
+            vector_weight=1.0,
+            graph_weight=0.0,
+            temporal_weight=0.0,
+            confidence_weight=0.0,
+        ).validate()
     scored = rank_candidates(
         candidates,
         expansion,
-        config=config,
+        config=effective_config,
         window_seconds=settings.TEMPORAL_WINDOW_SECONDS,
         top_k=request.top_k,
     )

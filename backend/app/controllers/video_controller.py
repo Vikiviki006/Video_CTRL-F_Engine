@@ -1,8 +1,11 @@
 from uuid import UUID
 from fastapi import UploadFile, BackgroundTasks, HTTPException
 from sqlalchemy.orm import Session
+from app.core.logging import setup_logging
 from app.schemas.video import VideoResponse, VideoListResponse
 from app.services import video_service
+
+logger = setup_logging()
 
 
 def upload_video(
@@ -16,6 +19,7 @@ def upload_video(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
+        logger.exception(f"Upload failed: {e}")
         raise HTTPException(status_code=500, detail="Upload failed")
 
 
@@ -23,7 +27,7 @@ def list_videos(db: Session, skip: int = 0, limit: int = 50) -> VideoListRespons
     videos = video_service.list_videos(db, skip=skip, limit=limit)
     return VideoListResponse(
         videos=[VideoResponse.model_validate(v) for v in videos],
-        total=len(videos),
+        total=video_service.count_videos(db),
     )
 
 

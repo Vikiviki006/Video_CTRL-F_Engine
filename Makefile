@@ -1,54 +1,55 @@
-.PHONY: up down logs test eval eval-dry plots migrate frontend-build clean backend frontend native-setup
+.PHONY: help setup api ui supabase supabase-verify test eval eval-dry eval-model compare-models compare-sampling plots migrate clean status
 
-# Docker (if available)
-up:
-	docker compose up --build
+PY ?= python
 
-down:
-	docker compose down
+help:
+	@echo "VideoCtrl-F targets"
+	@echo "  make setup          create venv + install backend/requirements.txt"
+	@echo "  make supabase       create schema in SUPABASE_DB_URL (or DATABASE_URL)"
+	@echo "  make supabase-verify verify the configured database schema"
+	@echo "  make api            run FastAPI on :8000"
+	@echo "  make ui             run Streamlit on :8501"
+	@echo "  make test           run pytest from backend/"
+	@echo "  make eval-dry       validate annotations only (no DB/model)"
+	@echo "  make eval           full evaluation study"
+	@echo "  make plots          regenerate all figures"
+	@echo "  make migrate        alembic upgrade head"
 
-logs:
-	docker compose logs -f
+setup:
+	$(PY) -m venv .venv
+	.venv/Scripts/python -m pip install --upgrade pip 2>/dev/null || .venv/bin/python -m pip install --upgrade pip
+	.venv/Scripts/python -m pip install -r backend/requirements.txt 2>/dev/null || .venv/bin/python -m pip install -r backend/requirements.txt
+	mkdir -p backend/data/media backend/data/frames backend/data/clips data/models
 
-# Native (no Docker)
-native-setup:
-	@echo "Creating data directories..."
-	mkdir -p data/media data/frames data/clips data/models
-	@echo "Copy .env.example -> .env if missing"
-	@test -f .env || cp .env.example .env
-	@echo "Done. See NATIVE_SETUP.md for full instructions."
+supabase:
+	$(PY) supabase/setup.py
 
-backend:
-	cd backend && . .venv/bin/activate 2>/dev/null; uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+supabase-verify:
+	$(PY) supabase/setup.py --verify
 
-frontend:
-	cd frontend && VITE_API_URL=http://localhost:8000 npm run dev
+api:
+	cd backend && $(PY) -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-frontend-build:
-	cd frontend && npm run build
+ui:
+	$(PY) -m streamlit run streamlit_app/app.py
 
 test:
-	cd backend && . .venv/bin/activate 2>/dev/null; pytest -v
+	cd backend && $(PY) -m pytest -v
 
-# --- Database schema ---
-# init.sql only bootstraps a FRESH database volume. Use this to add the graph
-# tables to an existing one.
 migrate:
-	cd backend && alembic upgrade head
+	cd backend && $(PY) -m alembic upgrade head
 
 migrate-down:
-	cd backend && alembic downgrade -1
+	cd backend && $(PY) -m alembic downgrade -1
 
 # --- Evaluation ---
-# Always start with eval-dry: it validates the annotations and reports how many
-# queries are scorable, without touching the database or the model.
 eval-dry:
-	python -m experiments.evaluation.evaluate_retrieval \
+	$(PY) -m experiments.evaluation.evaluate_retrieval \
 		--dataset experiments/datasets/evaluation.csv \
 		--dry-run
 
 eval:
-	python -m experiments.evaluation.evaluate_retrieval \
+	$(PY) -m experiments.evaluation.evaluate_retrieval \
 		--dataset experiments/datasets/evaluation.csv \
 		--model siglip2 \
 		--top-k 10 \
@@ -59,10 +60,36 @@ eval:
 plots:
 	@for s in recall precision mrr ndcg latency frame_reduction ablation comparison; do \
 		echo "--- plot_$$s ---"; \
-		python -m experiments.visualization.plot_$$s || exit 1; \
+		$(PY) -m experiments.visualization.plot_$$s || exit 1; \
 	done
 
+compare-models:
+	$(PY) -m experiments.evaluation.compare_models \
+		--dataset experiments/datasets/evaluation.csv \
+		--models clip,siglip,siglip2 \
+		--top-k 10 \
+		--output experiments/results/
+
+eval-model:
+	$(PY) -m experiments.evaluation.evaluate_retrieval \
+		--dataset experiments/datasets/evaluation.csv \
+		--model-comparison experiments/results/model_comparison.json \
+		--model-comparison-only \
+		--output experiments/results/
+
+compare-sampling:
+	$(PY) -m experiments.evaluation.compare_sampling \
+		--video backend/data/media/ff39e300-0788-450d-8100-1ab38c060409.mp4 \
+		--dataset experiments/datasets/evaluation.csv \
+		--compare-to-disk \
+		--output experiments/results/
+
+status:
+	@echo "Backend : http://localhost:8000"
+	@echo "UI      : http://localhost:8501"
+	@echo "Docs    : http://localhost:8000/docs"
+
 clean:
-	rm -rf backend/__pycache__ backend/app/**/__pycache__ backend/.venv
-	rm -rf frontend/node_modules frontend/dist
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	rm -rf backend/.pytest_cache .pytest_cache
 	rm -rf experiments/results/figures

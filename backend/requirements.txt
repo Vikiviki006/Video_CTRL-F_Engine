@@ -28,5 +28,12 @@ alembic==1.13.3
 matplotlib==3.9.2
 pandas==2.2.3
 
+# --- Streamlit UI (replaces the archived React frontend and Docker stack) ---
+streamlit==1.39.0
+plotly==5.24.1
+# Streamlit renders dataframes through pyarrow. Pin a release that still
+# supports the project's numpy 1.26.x; pyarrow >= 21 requires numpy 2.
+pyarrow==17.0.0
+
 
 #if using cuda use  pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128

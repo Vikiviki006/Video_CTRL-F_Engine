@@ -1,7 +1,5 @@
-import os
 import subprocess
 import uuid
-from pathlib import Path
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 
@@ -20,7 +18,8 @@ def generate_clip(
     Uses FFmpeg with argument list (no shell injection).
     Returns the relative path to the generated clip.
     """
-    Path(settings.CLIP_ROOT).mkdir(parents=True, exist_ok=True)
+    clip_root = settings.clip_root_path
+    clip_root.mkdir(parents=True, exist_ok=True)
 
     half = duration / 2.0
     start = max(0.0, timestamp_seconds - half)
@@ -28,7 +27,7 @@ def generate_clip(
 
     clip_id = str(uuid.uuid4())
     out_name = f"{video_id or 'clip'}_{clip_id}.mp4"
-    out_path = os.path.join(settings.CLIP_ROOT, out_name)
+    out_path = str(clip_root / out_name)
 
     cmd = [
         "ffmpeg",

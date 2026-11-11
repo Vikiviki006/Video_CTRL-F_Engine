@@ -4,7 +4,9 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.core.config import get_settings
+from app.core.constants import FRAMES_MEDIA_PREFIX
 from app.core.logging import setup_logging
+from app.db.vector import cosine_distance_sql
 from app.models.video import Video
 from app.models.frame import VideoFrame
 from app.schemas.search import SearchRequest, SearchResult, SearchResponse
@@ -17,32 +19,39 @@ settings = get_settings()
 
 def _temporal_group(results: List[dict], window: float) -> List[dict]:
     """
-    Group nearby timestamps into meaningful segments.
-    Keeps the highest-scoring frame as representative of each group.
+    Group nearby timestamps into meaningful segments, **per video**.
+
+    Grouping across videos was a bug: two unrelated videos with hits 2 seconds
+    apart collapsed into one result, silently hiding a video. The de-duplication
+    window therefore applies only inside one video's timeline.
     """
     if not results:
         return []
 
-    # Already sorted by score descending from the query
-    # Re-sort by timestamp for grouping
-    by_time = sorted(results, key=lambda r: r["timestamp_seconds"])
-    groups: List[List[dict]] = []
-    current: List[dict] = [by_time[0]]
+    by_video: dict = {}
+    for result in results:
+        by_video.setdefault(str(result["video_id"]), []).append(result)
 
-    for r in by_time[1:]:
-        if r["timestamp_seconds"] - current[-1]["timestamp_seconds"] <= window:
-            current.append(r)
-        else:
-            groups.append(current)
-            current = [r]
-    groups.append(current)
+    final: List[dict] = []
+    group_id = 0
+    for video_results in by_video.values():
+        by_time = sorted(video_results, key=lambda r: r["timestamp_seconds"])
+        current: List[dict] = [by_time[0]]
+        groups: List[List[dict]] = []
 
-    # For each group keep the best score and assign group_id
-    final = []
-    for gid, group in enumerate(groups):
-        best = max(group, key=lambda x: x["score"])
-        best["group_id"] = gid
-        final.append(best)
+        for r in by_time[1:]:
+            if r["timestamp_seconds"] - current[-1]["timestamp_seconds"] <= window:
+                current.append(r)
+            else:
+                groups.append(current)
+                current = [r]
+        groups.append(current)
+
+        for group in groups:
+            best = max(group, key=lambda x: x["score"])
+            best["group_id"] = group_id
+            group_id += 1
+            final.append(best)
 
     # Re-sort by original score
     final.sort(key=lambda x: x["score"], reverse=True)
@@ -70,6 +79,12 @@ def search(db: Session, request: SearchRequest) -> SearchResponse:
     model = get_model_service()
     query_emb = model.encode_text(request.query)[0].tolist()
 
+    # The vector type, cast and the `<=>` operator are all qualified with the
+    # schema PostgreSQL reports for the extension (Supabase: "extensions",
+    # common local installs: "public"). Hard-coding either one breaks the other,
+    # and a non-default schema is not on every role's search_path.
+    distance = cosine_distance_sql("f.embedding", "emb")
+
     # Build SQL with optional video filter
     # Cosine distance: <=>   similarity = 1 - distance
     params = {
@@ -80,7 +95,7 @@ def search(db: Session, request: SearchRequest) -> SearchResponse:
 
     # NOTE ON THE CAST SYNTAX
     # -----------------------
-    # This must be `CAST(:emb AS vector)`, not `:emb::vector`.
+    # This must be `CAST(:emb AS <schema>.vector)`, not `:emb::vector`.
     #
     # SQLAlchemy's `text()` bind-parameter regex is `(?<![:\w$]):(\w+)(?!:)` -
     # the trailing `(?!:)` lookahead exists precisely so PostgreSQL's `::` cast
@@ -89,26 +104,26 @@ def search(db: Session, request: SearchRequest) -> SearchResponse:
     # never bound, so the raw text `:emb` is sent to the server and PostgreSQL
     # fails with `syntax error at or near ":"`.
     #
-    # `CAST(:emb AS vector)` is exactly equivalent to `:emb::vector` in
+    # `CAST(:emb AS ...)` is exactly equivalent to `:emb::vector` in
     # PostgreSQL and binds correctly, because `:emb` there is followed by `)`.
-    sql = """
+    sql = f"""
         SELECT
             f.id AS frame_id,
             f.video_id,
             v.original_filename AS video_name,
             f.timestamp_seconds,
             f.thumbnail_path,
-            1 - (f.embedding <=> CAST(:emb AS vector)) AS score
+            1 - ({distance}) AS score
         FROM video_frames f
         JOIN videos v ON v.id = f.video_id
         WHERE v.status = 'ready'
-          AND 1 - (f.embedding <=> CAST(:emb AS vector)) >= :min_score
+          AND 1 - ({distance}) >= :min_score
     """
     if request.video_id:
         sql += " AND f.video_id = :video_id"
         params["video_id"] = str(request.video_id)
 
-    sql += " ORDER BY f.embedding <=> CAST(:emb AS vector) ASC LIMIT :limit"
+    sql += f" ORDER BY {distance} ASC LIMIT :limit"
 
     rows = db.execute(text(sql), params).mappings().all()
 
@@ -117,7 +132,7 @@ def search(db: Session, request: SearchRequest) -> SearchResponse:
         thumb = row["thumbnail_path"]
         # Convert absolute path to URL path
         # Assuming FRAME_ROOT is mounted and served under /media/frames
-        thumb_url = f"/media/frames/{row['video_id']}/{_thumbnail_basename(thumb)}"
+        thumb_url = f"{FRAMES_MEDIA_PREFIX}/{row['video_id']}/{_thumbnail_basename(thumb)}"
         raw_results.append({
             "frame_id": row["frame_id"],
             "video_id": row["video_id"],

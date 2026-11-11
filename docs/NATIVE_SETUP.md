@@ -1,6 +1,10 @@
 # VideoCtrl-F – Native Setup (No Docker)
 
-Follow these steps if you do **not** have Docker.
+> **Historical reference.** The current guide is
+> [`HOW_TO_RUN.md`](../HOW_TO_RUN.md). Docker has been removed, the React
+> frontend is archived, and the UI is now Streamlit. The PostgreSQL + pgvector
+> installation details below are still useful; ignore Node/React/Docker steps.
+
 
 ---
 

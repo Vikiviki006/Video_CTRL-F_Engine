@@ -1,5 +1,13 @@
 # VideoCtrl-F — Architecture & Technology Stack
 
+> **Historical reference (pre-Streamlit).** Docker has been removed and the
+> React frontend is archived under `legacy/frontend-react/`. The current UI is
+> Streamlit (`streamlit_app/app.py`) and the current run guide is
+> [`HOW_TO_RUN.md`](../HOW_TO_RUN.md). Everything below about the backend,
+> database and graph is still accurate; replace "React" with "Streamlit" and
+> ignore the Docker sections.
+
+
 A standalone reference for how the system is put together and what it is built
 from. `Readme.md` remains the long-form narrative (file-by-file tour, scoring
 derivation, evaluation reference); this document is the architecture view.
@@ -7,7 +15,7 @@ derivation, evaluation reference); this document is the architecture view.
 **Status of this document.** Everything in §1–§6 was verified by running the
 system on this machine. §7 separates what is implemented from what is intended.
 §8 lists the actual installed versions. Gaps and defects found during that work
-are recorded in [`MISSING_FILES.md`](MISSING_FILES.md).
+are recorded in [`MISSING_FILES.md`](archive/MISSING_FILES.md).
 
 ---
 

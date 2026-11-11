@@ -2,16 +2,17 @@
 
 Why Alembic was introduced
 --------------------------
-Before this, the schema lived entirely in ``app/db/init.sql``, which is mounted
-into ``/docker-entrypoint-initdb.d/`` and therefore only ever runs against a
-completely empty data volume. ``CREATE TABLE IF NOT EXISTS`` cannot add a table
-to a database that already exists, so there was no mechanism at all for
-evolving the schema of a running deployment.
+Before this, the schema lived entirely in ``app/db/init.sql``, which only ever
+runs against a completely empty database. ``CREATE TABLE IF NOT EXISTS`` cannot
+add a table to a database that already exists, so there was no mechanism at all
+for evolving the schema of a running deployment.
 
-``init.sql`` is deliberately left byte-identical, so a fresh ``docker compose
-up`` bootstraps exactly as it always did. Alembic is the *upgrade* path, and it
-is additive: the only revision in this directory creates ``graph_nodes`` and
-``graph_edges``. No revision alters ``videos`` or ``video_frames``.
+``init.sql`` is kept for a fresh local database. Alembic is the *upgrade* path,
+and it is additive: the only revision in this directory creates ``graph_nodes``
+and ``graph_edges``. No revision alters ``videos`` or ``video_frames``.
+
+For a fresh Supabase project use ``supabase/setup.sql`` (which stamps this
+revision) or run ``alembic upgrade head`` after the base tables exist.
 
 Usage
 -----
@@ -20,7 +21,7 @@ Usage
     alembic downgrade -1                # roll back (drops only graph tables)
     alembic revision --autogenerate -m "..."
 
-``DATABASE_URL`` comes from ``app.core.config`` (and therefore from ``.env``),
+The database URL comes from ``app.core.config`` (and therefore from ``.env``),
 so there is no second place to configure the database.
 """
 
@@ -45,10 +46,18 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-config.set_main_option(
-    "sqlalchemy.url",
-    get_settings().DATABASE_URL.replace("%", "%%")
-)
+try:
+    # effective_database_url is the single precedence rule:
+    # SUPABASE_DB_URL -> DATABASE_URL -> loud error. Never DATABASE_URL alone,
+    # which used to make `alembic upgrade head` migrate the local database while
+    # the application talked to Supabase.
+    _database_url = get_settings().effective_database_url
+except RuntimeError as exc:
+    raise SystemExit(f"Alembic cannot start: {exc}") from None
+
+# configparser treats '%' as interpolation syntax; URL-encoded passwords contain
+# it. Escape it for the ini layer only.
+config.set_main_option("sqlalchemy.url", _database_url.replace("%", "%%"))
 
 def run_migrations_offline() -> None:
     """Emit SQL to stdout without connecting. Used by ``alembic upgrade --sql``."""

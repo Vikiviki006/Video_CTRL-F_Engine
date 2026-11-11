@@ -1,26 +1,26 @@
 """Exploratory SigLIP-2 GPU smoke script. NOT part of the test suite.
 
-This file is named ``test_gpu.py`` and pytest therefore collected it, which
-caused two separate problems:
+Moved out of ``backend/`` during the repository reorganisation so pytest no
+longer collects it. Run it directly::
 
-1. It has **no test functions** - it is a straight-line script - so pytest
-   reported "no tests ran" but still executed the whole module at *collection*
-   time, loading the ~1.5 GB checkpoint into GPU memory on every suite run.
-2. It reads ``test.jpg`` via a **relative** path, so running the suite from the
-   repo root instead of ``backend/`` aborted collection with
-   ``FileNotFoundError: test.jpg``.
+    python scripts/dev/siglip_gpu_smoke.py
 
-The script's behaviour is unchanged and it can still be run directly:
-
-    cd backend && python test_gpu.py
-
-Collection is disabled from ``backend/conftest.py`` via ``collect_ignore``.
+It reads ``siglip_gpu_smoke.jpg`` from this directory.
 """
+
+import sys
+from pathlib import Path
 
 import torch
 from transformers import AutoProcessor, SiglipModel
 
-MODEL_NAME = "google/siglip2-so400m-patch14-384"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from config import settings
+
+MODEL_NAME = settings.MODEL_NAME
 
 # Select GPU if available
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -40,9 +40,11 @@ print("DEVICE:", device)
 if torch.cuda.is_available():
     print("GPU:", torch.cuda.get_device_name(0))
 
+from pathlib import Path
+
 from PIL import Image
 
-image = Image.open("test.jpg").convert("RGB")
+image = Image.open(Path(__file__).with_name("siglip_gpu_smoke.jpg")).convert("RGB")
 
 inputs = processor(
     images=image,

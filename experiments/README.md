@@ -23,6 +23,11 @@ experiments/
 │   ├── dataset.py                 # Dataset loading + strict ground-truth validation
 │   ├── reporting.py               # CSV / JSON / generated Markdown summary
 │   ├── evaluate_retrieval.py      # CLI entrypoint
+<<<<<<< HEAD
+=======
+│   ├── compare_models.py          # CLI: CLIP vs SigLIP vs SigLIP-2
+│   ├── compare_sampling.py        # CLI: interval vs adaptive keyframes
+>>>>>>> cc1c537 (fixed issues)
 │   ├── build_labels.py            # Annotation helper (candidate-frame lister)
 │   └── __init__.py
 ├── visualization/
@@ -35,12 +40,18 @@ experiments/
 │   ├── plot_frame_reduction.py    # Figure 6
 │   ├── plot_comparison.py         # Figure 7
 │   ├── plot_ablation.py           # Figure 8
+│   ├── plot_sampling.py           # Figure 9 (sampling comparison)
 │   └── __init__.py
+├── legacy/                        # Pre-existing scaffolding, kept for reference
+│   ├── evaluate.py
+│   ├── compare_siglip.py
+│   └── plot_results.py
 └── results/                       # Generated. Git-ignored except .gitkeep + README.md
 ```
 
-`evaluate.py`, `compare_siglip.py` and `plot_results.py` at this level are
-**pre-existing scaffolding** and are left byte-identical:
+`legacy/evaluate.py`, `legacy/compare_siglip.py` and `legacy/plot_results.py`
+are **pre-existing scaffolding**, moved out of the package root during the
+repository reorganisation:
 
 * `evaluate.py` scores *supplied prediction files* for a baseline-vs-proposed
   comparison. It never runs the retrieval system, and `backend/tests/

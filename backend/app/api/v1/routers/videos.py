@@ -14,11 +14,13 @@ router = APIRouter(prefix="/videos")
     summary="Upload a video",
     description="Upload a video file (mp4, mov, mkv, webm, avi). Processing starts in background.",
 )
-async def upload_video(
+def upload_video(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    # Sync endpoint: FastAPI runs it in a threadpool. Streaming a multi-megabyte
+    # upload inside an async function would block the event loop.
     return video_controller.upload_video(db, file, background_tasks)
 
 

@@ -29,7 +29,8 @@ created without the `pgvector` extension. On this machine:
   shell runs without administrator rights).
 * **No C compiler is present** - no `cl.exe`, no `gcc`, no `clang`; Visual
   Studio Build Tools 18 is installed but without the C++ workload.
-* **Docker is not installed.**
+* **Docker is no longer used** (the stack was retired in favour of Streamlit +
+  Supabase/local PostgreSQL).
 * WSL2 Ubuntu 24.04 is present, but `sudo` requires a password that is not
   available non-interactively.
 
@@ -41,9 +42,8 @@ following unblocks it, and nothing else in the project needs to change:
    ```bat
    scripts\build_pgvector.bat
    ```
-2. Install **Docker Desktop**, then bring the stack up with
-   `docker compose up --build` - the `pgvector/pgvector:pg16` image already
-   bundles the extension.
+2. Use a **Supabase** project (pgvector is available) and follow
+   [`supabase/README.md`](../supabase/README.md).
 3. Provide the WSL password so the extension can be installed with
    `sudo apt install postgresql-16-pgvector` inside Ubuntu.
 4. Point `DATABASE_URL` at any PostgreSQL instance that already has pgvector.
