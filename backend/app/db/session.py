@@ -25,7 +25,9 @@ Base = declarative_base()
 
 _engine: Optional[Engine] = None
 _sessionmaker: Optional[sessionmaker] = None
-_lock = threading.Lock()
+# Reentrant: get_sessionmaker() holds this lock and then calls get_engine(),
+# which acquires it again. A plain Lock deadlocks here and stalls startup.
+_lock = threading.RLock()
 
 
 def get_engine() -> Engine:

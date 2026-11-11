@@ -20,7 +20,7 @@ CONTRIBUTION_COLORS = {
 def _thumbnail(url: str | None, caption: str) -> None:
     absolute = media_url(url)
     if absolute:
-        st.image(absolute, caption=caption, use_container_width=True)
+        st.image(absolute, caption=caption, use_column_width=True)
     else:
         st.caption("No thumbnail")
 
