@@ -11,6 +11,7 @@ HOW_TO_RUN.md); this app never imports torch, SQLAlchemy or the model.
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 # ``streamlit run streamlit_app/app.py`` puts streamlit_app/ on sys.path, not
@@ -85,13 +86,84 @@ def database_status() -> tuple[bool, str]:
     )
 
 
+STATUS_EMOJI = {
+    "queued": "🕒 Queued",
+    "processing": "⚙️ Processing",
+    "ready": "✅ Ready",
+    "failed": "❌ Failed",
+}
+
+
+def status_text(status: str | None) -> str:
+    return STATUS_EMOJI.get(status or "", status or "??")
+
+
 def video_label(video: dict) -> str:
     duration = video.get("duration_seconds")
     duration_text = f"{duration:.0f}s" if duration else "?"
     return (
-        f"{video.get('original_filename', 'video')} "
-        f"[{video.get('status')}] · {duration_text} · {video.get('id', '')[:8]}"
+        f"{status_text(video.get('status'))} · "
+        f"{video.get('original_filename', 'video')} · {duration_text} · "
+        f"{video.get('id', '')[:8]}"
     )
+
+
+def upload_and_poll(file) -> None:
+    """Upload a file, then poll the backend until indexing reaches a terminal state.
+
+    The lifecycle is shown live: uploading -> queued -> processing -> ready/failed.
+    """
+    size_mb = file.size / 1_048_576 if file.size else 0.0
+    try:
+        with st.status(
+            f"Uploading {file.name} ({size_mb:.1f} MB)…", expanded=True
+        ) as status_box:
+            st.write("Sending file to the backend…")
+            created = client.upload_video(
+                file.name,
+                file.getvalue(),
+                file.type or "video/mp4",
+            )
+            video_id = created.get("id")
+            st.write(
+                f"Upload complete — `{created.get('original_filename')}` queued "
+                f"for indexing (id `{video_id[:8]}`…)."
+            )
+
+            deadline = time.time() + 1_800  # 30 min hard cap
+            while True:
+                payload = client.get_video(video_id)
+                state = payload.get("status")
+                if state == "processing":
+                    st.write(
+                        "Extracting adaptive keyframes, embedding with "
+                        "SigLIP-2 and building the relational graph…"
+                    )
+                elif state == "failed":
+                    break
+                elif state == "ready":
+                    break
+                if time.time() > deadline:
+                    state = "timeout"
+                    break
+                time.sleep(3)
+
+        if state == "ready":
+            st.toast(f"{created.get('original_filename')} is ready to search 🎉")
+        elif state == "failed":
+            st.error(
+                "Indexing failed: "
+                + (payload.get("error_message") or "unknown error")
+            )
+        else:
+            st.warning(
+                "Indexing is still running after 30 minutes. The video keeps "
+                "processing in the background — check the library table."
+            )
+        st.cache_data.clear()
+        st.rerun()
+    except BackendError as exc:
+        st.error(str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -220,8 +292,9 @@ if page == "Search":
 elif page == "Upload & library":
     st.header("Upload & library")
     st.caption(
-        "Uploading returns immediately. Keyframe extraction, SigLIP-2 "
-        "embeddings and graph construction run as a background task."
+        "The page follows the whole pipeline live: upload → queued → "
+        "processing (keyframes, SigLIP-2 embeddings, graph) → ready. You can "
+        "leave the page; indexing continues in the backend."
     )
 
     if videos_error:
@@ -234,18 +307,7 @@ elif page == "Upload & library":
     if uploaded is not None:
         st.caption(f"{uploaded.name} · {uploaded.size / 1_048_576:.1f} MB")
         if st.button("Upload and index", type="primary"):
-            try:
-                with st.spinner("Uploading…"):
-                    created = client.upload_video(
-                        uploaded.name,
-                        uploaded.getvalue(),
-                        uploaded.type or "video/mp4",
-                    )
-                st.success(f"Queued {created.get('original_filename')} ({created.get('id')})")
-                st.cache_data.clear()
-                st.rerun()
-            except BackendError as exc:
-                st.error(str(exc))
+            upload_and_poll(uploaded)
 
     st.divider()
     st.subheader("Videos")
@@ -255,7 +317,7 @@ elif page == "Upload & library":
         table = pd.DataFrame(
             [
                 {
-                    "status": v.get("status"),
+                    "status": status_text(v.get("status")),
                     "file": v.get("original_filename"),
                     "duration_s": round(v.get("duration_seconds") or 0, 1),
                     "decoded_frames": v.get("frame_count"),
@@ -269,7 +331,18 @@ elif page == "Upload & library":
 
         pending = [v for v in videos if v.get("status") in {"queued", "processing"}]
         if pending:
-            st.info(f"{len(pending)} video(s) still indexing. Use Refresh data to poll.")
+            auto = st.toggle(
+                "Auto-refresh while indexing",
+                value=st.session_state.get("auto_refresh", True),
+            )
+            st.session_state["auto_refresh"] = auto
+            if auto:
+                st.caption(
+                    "Polling every 4 s — statuses update automatically until "
+                    "every video is ready or failed."
+                )
+                time.sleep(4)
+                st.rerun()
         failed = [v for v in videos if v.get("status") == "failed"]
         if failed:
             st.warning("Some videos failed. Inspect the error column.")

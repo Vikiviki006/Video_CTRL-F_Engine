@@ -23,11 +23,8 @@ experiments/
 │   ├── dataset.py                 # Dataset loading + strict ground-truth validation
 │   ├── reporting.py               # CSV / JSON / generated Markdown summary
 │   ├── evaluate_retrieval.py      # CLI entrypoint
-<<<<<<< HEAD
-=======
 │   ├── compare_models.py          # CLI: CLIP vs SigLIP vs SigLIP-2
 │   ├── compare_sampling.py        # CLI: interval vs adaptive keyframes
->>>>>>> cc1c537 (fixed issues)
 │   ├── build_labels.py            # Annotation helper (candidate-frame lister)
 │   └── __init__.py
 ├── visualization/

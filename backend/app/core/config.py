@@ -23,6 +23,7 @@ Nothing in this module prints a password. Use :func:`redact_database_url` (or
 
 from __future__ import annotations
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -30,6 +31,13 @@ from typing import Dict, List, Optional
 
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine import URL, make_url
+
+# huggingface_hub's xet transfer backend stalls on some networks/CDN routes and
+# then blocks the model load forever (observed: HEAD succeeds, body never
+# arrives). The plain HTTP path works and resumes fine, so it is forced here
+# before transformers/huggingface_hub can be imported anywhere. An explicit
+# environment value still wins.
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 # ---------------------------------------------------------------------------
 # Paths

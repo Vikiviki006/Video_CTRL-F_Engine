@@ -17,10 +17,23 @@ CONTRIBUTION_COLORS = {
 }
 
 
+def _st_image(path: str, caption: str) -> None:
+    """st.image that works on old and new Streamlit.
+
+    ``use_container_width`` exists on images only from Streamlit 1.40+; older
+    releases use the deprecated ``use_column_width`` spelling for the same
+    behaviour.
+    """
+    try:
+        st.image(path, caption=caption, use_container_width=True)
+    except TypeError:
+        st.image(path, caption=caption, use_column_width=True)
+
+
 def _thumbnail(url: str | None, caption: str) -> None:
     absolute = media_url(url)
     if absolute:
-        st.image(absolute, caption=caption, use_column_width=True)
+        _st_image(absolute, caption)
     else:
         st.caption("No thumbnail")
 

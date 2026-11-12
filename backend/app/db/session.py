@@ -70,13 +70,17 @@ def get_engine() -> Engine:
 def get_sessionmaker() -> sessionmaker:
     global _sessionmaker
     if _sessionmaker is None:
+        # ``_lock`` is a plain (non-reentrant) threading.Lock, so the engine
+        # must be created *before* it is taken: get_engine() acquires the same
+        # lock, and nesting the calls would deadlock the thread forever.
+        engine = get_engine()
         with _lock:
             if _sessionmaker is None:
                 _sessionmaker = sessionmaker(
                     autocommit=False,
                     autoflush=False,
                     expire_on_commit=False,
-                    bind=get_engine(),
+                    bind=engine,
                 )
     return _sessionmaker
 

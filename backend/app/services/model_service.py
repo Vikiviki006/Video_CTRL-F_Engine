@@ -176,12 +176,8 @@ class ModelService:
 
         return array
 
-    def encode_images(
-        self,
-        images: List[Image.Image]
-    ) -> np.ndarray:
-        """Encode PIL images into L2-normalized embeddings."""
-
+    def encode_images(self, images: List[Image.Image]) -> np.ndarray:
+        """Encode a batch of PIL Images into L2-normalized embeddings."""
         if not images:
             return np.empty(
                 (0, EXPECTED_EMBEDDING_DIM),
@@ -217,7 +213,6 @@ class ModelService:
 
         if isinstance(texts, str):
             texts = [texts]
-
         inputs = self.processor(
             text=texts,
             return_tensors="pt",
@@ -225,20 +220,9 @@ class ModelService:
         ).to(self.device)
 
         with torch.inference_mode():
-            emb = _as_embedding_tensor(
-                self.model.get_text_features(**inputs)
-            )
-
-            emb = torch.nn.functional.normalize(
-                emb,
-                p=2,
-                dim=-1
-            )
-
-        return self._check_dimension(
-            emb.cpu().numpy(),
-            "text"
-        )
+            emb = _as_embedding_tensor(self.model.get_text_features(**inputs))
+            emb = torch.nn.functional.normalize(emb, p=2, dim=-1)
+        return self._check_dimension(emb.cpu().numpy(), "text")
 
 
 # Global singleton instance (lazy initialization)
