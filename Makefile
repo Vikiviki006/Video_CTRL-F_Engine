@@ -1,4 +1,4 @@
-.PHONY: help setup api ui supabase supabase-verify test eval eval-dry eval-model compare-models compare-sampling plots migrate clean status
+.PHONY: help setup api ui supabase supabase-verify test eval eval-dry eval-model compare-models compare-sampling eval-7videos plots plots-7videos migrate clean status
 
 PY ?= python
 
@@ -12,7 +12,9 @@ help:
 	@echo "  make test           run pytest from backend/"
 	@echo "  make eval-dry       validate annotations only (no DB/model)"
 	@echo "  make eval           full evaluation study"
+	@echo "  make eval-7videos   per-video study over experiments/datasets/videos"
 	@echo "  make plots          regenerate all figures"
+	@echo "  make plots-7videos  regenerate the per-video figures"
 	@echo "  make migrate        alembic upgrade head"
 
 setup:
@@ -58,10 +60,27 @@ eval:
 		--output experiments/results/
 
 plots:
-	@for s in recall precision mrr ndcg latency frame_reduction ablation comparison; do \
+	@for s in recall precision mrr ndcg latency frame_reduction ablation comparison per_video; do \
 		echo "--- plot_$$s ---"; \
 		$(PY) -m experiments.visualization.plot_$$s || exit 1; \
 	done
+
+# --- Seven-video per-video study ---
+index-7videos:
+	$(PY) -m experiments.evaluation.index_corpus \
+		--video-dir experiments/datasets/videos
+
+dataset-7videos:
+	$(PY) -m experiments.evaluation.build_7video_dataset
+
+eval-7videos:
+	$(PY) -m experiments.evaluation.evaluate_per_video \
+		--dataset experiments/datasets/evaluation_7videos.csv \
+		--top-k 20 --graph-depth 2 --ablation \
+		--output experiments/results/
+
+plots-7videos:
+	$(PY) -m experiments.visualization.plot_per_video
 
 compare-models:
 	$(PY) -m experiments.evaluation.compare_models \

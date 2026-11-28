@@ -152,6 +152,9 @@ Full derivation and worked examples: [`docs/RELATIONAL_GRAPH.md`](docs/RELATIONA
 | File | Purpose |
 |---|---|
 | `experiments/evaluation/evaluate_retrieval.py` | main CLI |
+| `experiments/evaluation/evaluate_per_video.py` | per-video CLI over the seven-video corpus |
+| `experiments/evaluation/index_corpus.py` | index every video in a directory |
+| `experiments/evaluation/build_7video_dataset.py` | annotations JSON → evaluation CSV |
 | `experiments/evaluation/compare_models.py` | CLIP vs SigLIP vs SigLIP-2 |
 | `experiments/evaluation/backbones.py` | checkpoint registry |
 | `experiments/evaluation/metrics.py` | IR metrics |
@@ -159,6 +162,7 @@ Full derivation and worked examples: [`docs/RELATIONAL_GRAPH.md`](docs/RELATIONA
 | `experiments/evaluation/graph_metrics.py` | expansion observations |
 | `experiments/evaluation/reporting.py` | CSV/JSON/Markdown |
 | `experiments/visualization/plot_*.py` | figure scripts |
+| `experiments/visualization/plot_per_video.py` | per-video figures for the seven-video corpus |
 
 ---
 

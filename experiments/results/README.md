@@ -26,6 +26,9 @@ make plots
 | `indexing_results.csv` | no | Not produced yet - no indexed video |
 | `graph_results.csv` | no | Not produced yet - no indexed video |
 | `model_comparison.csv` / `.json` | no | Not produced yet - only one checkpoint indexed |
+| `per_video_metrics.csv` | no | Per-video A/B/C/D rows for the seven-video corpus |
+| `retrieval_metrics_7videos.csv` | no | Corpus-level rows for the seven-video run |
+| `per_video_summary.md` | no | Generated per-video table |
 | `SUMMARY.md` | no | Not produced yet |
 | `figures/*.png` | yes | Generated. All eight currently carry an explicit **N/A** caption, because no measurement exists to plot |
 

@@ -23,6 +23,9 @@ experiments/
 │   ├── dataset.py                 # Dataset loading + strict ground-truth validation
 │   ├── reporting.py               # CSV / JSON / generated Markdown summary
 │   ├── evaluate_retrieval.py      # CLI entrypoint
+│   ├── evaluate_per_video.py      # CLI: per-video breakdown over the 7-video corpus
+│   ├── index_corpus.py            # CLI: index every video in a directory
+│   ├── build_7video_dataset.py    # CLI: annotations JSON -> evaluation CSV
 │   ├── compare_models.py          # CLI: CLIP vs SigLIP vs SigLIP-2
 │   ├── compare_sampling.py        # CLI: interval vs adaptive keyframes
 │   ├── build_labels.py            # Annotation helper (candidate-frame lister)
@@ -37,6 +40,7 @@ experiments/
 │   ├── plot_frame_reduction.py    # Figure 6
 │   ├── plot_comparison.py         # Figure 7
 │   ├── plot_ablation.py           # Figure 8
+│   ├── plot_per_video.py          # Seven-video per-video figures
 │   ├── plot_sampling.py           # Figure 9 (sampling comparison)
 │   └── __init__.py
 ├── legacy/                        # Pre-existing scaffolding, kept for reference
@@ -83,6 +87,36 @@ make plots
 `make plots` runs all eight plot scripts. Each accepts `--results-dir` so a
 figure can be rendered from an alternative results directory.
 
+### Seven-video per-video study
+
+The corpus in `experiments/datasets/videos/` is evaluated with the same
+pipeline, but every video gets its own metrics row:
+
+```bash
+# 1. Index all seven videos through the production pipeline (idempotent).
+python -m experiments.evaluation.index_corpus \
+    --video-dir experiments/datasets/videos
+
+# 2. Resolve the human annotations to the current video UUIDs.
+python -m experiments.evaluation.build_7video_dataset
+
+# 3. Run A/B/C/D and write per-video metrics.
+python -m experiments.evaluation.evaluate_per_video \
+    --dataset experiments/datasets/evaluation_7videos.csv \
+    --top-k 20 --graph-depth 2 --ablation \
+    --output experiments/results/
+
+# 4. Per-video figures.
+python -m experiments.visualization.plot_per_video
+```
+
+The annotations live in
+`experiments/datasets/evaluation_7videos.annotations.json`, keyed by filename,
+and were written by inspecting extracted contact sheets of every video. The
+timestamps are retained adaptive-keyframe timestamps, so a ground-truth moment
+is always a frame the retriever can actually return.
+
+
 ---
 
 ## Outputs
@@ -95,6 +129,10 @@ figure can be rendered from an alternative results directory.
 | `results/indexing_results.csv` | Frame counts, frame reduction %, graph sizes, storage |
 | `results/graph_results.csv` | Expanded nodes, traversed edges, depth sweep |
 | `results/model_comparison.csv` / `.json` | SigLIP vs SigLIP-2 |
+| `results/per_video_metrics.csv` | Per-video A/B/C/D metrics for the seven-video corpus |
+| `results/retrieval_metrics_7videos.csv` | Corpus-level rows for the same seven-video run |
+| `results/per_video_summary.md` | Generated per-video table |
+| `results/figures/per_video_*.png` | Per-video Recall@K, metric bars, A-vs-D, heatmap |
 | `results/SUMMARY.md` | **Generated** from the same rows as the CSVs |
 | `results/figures/*.png` | The eight figures |
 

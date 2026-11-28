@@ -139,6 +139,26 @@ def test_recall_is_zero_when_query_has_no_ground_truth():
     assert recall_at_k(RANKED_HIT_FIRST, 5, [], [], 2.0) == 0.0
 
 
+def test_recall_counts_distinct_moments_not_frames():
+    # Ground truth = {10.0, 20.0}, tolerance 2.0.
+    # Ranked 10.0 and 10.5 both fall within tolerance of the SAME moment.
+    # Counting frames would give 3/2 = 1.5; counting moments gives 2/2 = 1.0.
+    ranked = [
+        {"timestamp_seconds": 10.0},
+        {"timestamp_seconds": 10.5},
+        {"timestamp_seconds": 20.0},
+    ]
+    assert recall_at_k(ranked, 3, [], [10.0, 20.0], 2.0) == pytest.approx(1.0)
+    # Top-2 covers only the 10.0 moment -> 1/2.
+    assert recall_at_k(ranked, 2, [], [10.0, 20.0], 2.0) == pytest.approx(0.5)
+
+
+def test_recall_never_exceeds_one_on_dense_annotations():
+    # Nine retrieved frames all inside the tolerance of one annotated moment.
+    ranked = [{"timestamp_seconds": 10.0 + 0.1 * i} for i in range(9)]
+    assert recall_at_k(ranked, 9, [], [10.0], 2.0) == pytest.approx(1.0)
+
+
 # ---------------------------------------------------------------------------
 # HitRate@K
 # ---------------------------------------------------------------------------
@@ -214,6 +234,19 @@ def test_average_precision_perfect_ranking_with_two_relevant():
 
 def test_average_precision_zero_without_ground_truth():
     assert average_precision(RANKED_HIT_FIRST, [], [], 2.0) == 0.0
+
+
+def test_average_precision_does_not_double_count_one_moment():
+    # Ground truth = {10.0, 20.0}; ranked 10.0, 10.5, 20.0.
+    # 10.0 and 10.5 cover the same moment, so only the first is a new hit.
+    # i=1: hit -> 1 ; i=2: duplicate -> 0 ; i=3: hit -> 2/3
+    # AP = (1 + 2/3) / 2 = 5/6, never above 1.0.
+    ranked = [
+        {"timestamp_seconds": 10.0},
+        {"timestamp_seconds": 10.5},
+        {"timestamp_seconds": 20.0},
+    ]
+    assert average_precision(ranked, [], [10.0, 20.0], 2.0) == pytest.approx(5 / 6)
 
 
 # ---------------------------------------------------------------------------

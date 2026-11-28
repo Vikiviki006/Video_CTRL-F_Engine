@@ -1,0 +1,180 @@
+{
+  "description": "Human annotations for the seven-video corpus in experiments/datasets/videos/. Every timestamp is a retained adaptive-keyframe timestamp from the same extractor the production pipeline uses, and every listed moment was checked against an extracted contact sheet of the video. tolerance_seconds is tightened to 1.0 on the fast-cut clips (02, 06, 07) so adjacent, visually different shots cannot count as the same moment.",
+  "videos": {
+    "01_typing_laptop_35s.mp4": [
+      {
+        "id": "v1_q1",
+        "query": "a person typing on a laptop keyboard",
+        "timestamps": [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0, 33.0],
+        "tolerance_seconds": 2.0,
+        "notes": "Single continuous shot: the whole 35 s clip is one typing scene, so every retained keyframe answers the query."
+      },
+      {
+        "id": "v1_q2",
+        "query": "an open silver laptop on a wooden table",
+        "timestamps": [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.0, 30.0, 33.0],
+        "tolerance_seconds": 2.0,
+        "notes": "The laptop and desk are visible in every keyframe; this is a content-level query, not a moment query."
+      }
+    ],
+    "02_children_bubbles_35s.mp4": [
+      {
+        "id": "v2_q1",
+        "query": "a child blowing large soap bubbles",
+        "timestamps": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 8.0, 8.5, 9.0, 9.5, 26.0, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.5, 30.0, 30.5, 31.0, 31.5, 32.0],
+        "tolerance_seconds": 1.0,
+        "notes": "Bubbles are visible at 0-4.5 s, around 8-9.5 s, and again at 26-32 s."
+      },
+      {
+        "id": "v2_q2",
+        "query": "a black baby stroller on the paved plaza",
+        "timestamps": [14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0],
+        "tolerance_seconds": 1.0,
+        "notes": "The stroller enters at 14 s and is on screen until about 22 s."
+      },
+      {
+        "id": "v2_q3",
+        "query": "a child holding a bubble wand above their head",
+        "timestamps": [18.0, 18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.5, 25.0, 25.5, 26.0, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.5, 30.0],
+        "tolerance_seconds": 1.0,
+        "notes": "The child raises and waves the wand through the 18-30 s window."
+      },
+      {
+        "id": "v2_q4",
+        "query": "the sun low in the sky behind trees",
+        "timestamps": [10.0, 10.5, 11.0, 11.5, 12.0],
+        "tolerance_seconds": 1.0,
+        "notes": "Short pan towards the low sun at 10-12 s."
+      },
+      {
+        "id": "v2_q5",
+        "query": "a crowd of people walking across the plaza",
+        "timestamps": [12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0],
+        "tolerance_seconds": 1.0,
+        "notes": "The camera turns to the busy plaza and the background crowd at 12-16 s."
+      }
+    ],
+    "03_coastal_drive_35s.mp4": [
+      {
+        "id": "v3_q1",
+        "query": "a white car driving ahead on the highway",
+        "timestamps": [9.71, 10.31, 12.21, 12.71],
+        "tolerance_seconds": 1.5,
+        "notes": "A white hatchback is overtaken from 10 s and remains ahead until about 13.5 s."
+      },
+      {
+        "id": "v3_q2",
+        "query": "a black suv passing on the right lane",
+        "timestamps": [22.26, 22.82, 23.32, 23.82, 24.32, 24.82, 25.33, 25.93],
+        "tolerance_seconds": 1.5,
+        "notes": "A black SUV passes on the right from 22 s to about 25.5 s."
+      },
+      {
+        "id": "v3_q3",
+        "query": "a city skyline across the water",
+        "timestamps": [0.0, 3.0, 5.0, 7.51, 8.48, 15.32, 17.62, 19.22, 20.92, 23.32, 25.33, 28.33, 30.76, 32.13, 33.63, 35.1],
+        "tolerance_seconds": 2.0,
+        "notes": "The skyline is the persistent background of the whole drive."
+      },
+      {
+        "id": "v3_q4",
+        "query": "a red banner on a light pole beside the road",
+        "timestamps": [0.0, 4.07, 5.0, 6.97, 8.48, 12.71, 15.32, 17.62, 19.22, 20.92, 23.32, 25.33, 28.33, 30.76, 32.13, 33.63],
+        "tolerance_seconds": 2.0,
+        "notes": "Red banners recur on the roadside light poles throughout the clip."
+      }
+    ],
+    "04_office_team_30s.mp4": [
+      {
+        "id": "v4_q1",
+        "query": "four colleagues having a meeting around a table",
+        "timestamps": [0.0, 2.64, 5.68, 8.68, 11.68, 14.24, 17.28, 20.28, 22.28, 24.72, 25.24, 25.76, 26.32, 27.76],
+        "tolerance_seconds": 2.0,
+        "notes": "Single continuous shot of the meeting; every keyframe shows the four people."
+      },
+      {
+        "id": "v4_q2",
+        "query": "a woman in a white shirt working on a laptop",
+        "timestamps": [0.0, 2.64, 5.68, 8.68, 11.68, 14.24, 17.28, 20.28, 22.28, 24.72, 25.24, 25.76, 26.32, 27.76],
+        "tolerance_seconds": 2.0,
+        "notes": "The woman in white is seated at the left of the table for the whole clip."
+      }
+    ],
+    "05_feeding_lambs_40s.mp4": [
+      {
+        "id": "v5_q1",
+        "query": "a man in a red shirt feeding two lambs",
+        "timestamps": [0.0, 0.5, 3.1, 5.14, 6.47, 7.64],
+        "tolerance_seconds": 2.0,
+        "notes": "The close-up feeding action is at the start, 0-8 s."
+      },
+      {
+        "id": "v5_q2",
+        "query": "a lamb standing in a green field",
+        "timestamps": [10.38, 13.38, 15.18, 18.05, 20.99, 23.99, 26.99, 28.4, 29.9, 32.9, 35.9, 37.3, 38.47, 39.04],
+        "tolerance_seconds": 2.0,
+        "notes": "After the close-up the camera holds on the field where lambs graze in the background."
+      },
+      {
+        "id": "v5_q3",
+        "query": "a green grassy field with wooden fences",
+        "timestamps": [0.0, 0.5, 3.1, 5.14, 6.47, 7.64, 8.94, 10.38, 13.38, 15.18, 18.05, 20.99, 23.99, 26.99, 28.4, 29.9, 32.9, 35.9, 37.3, 38.47, 39.04],
+        "tolerance_seconds": 2.0,
+        "notes": "The field and fences are the setting of the entire clip."
+      }
+    ],
+    "06_breakdance_35s.mp4": [
+      {
+        "id": "v6_q1",
+        "query": "a breakdancer doing a freeze pose on the court",
+        "timestamps": [0.0, 0.71, 1.25, 1.75, 2.25, 2.75, 31.58, 32.38, 32.88, 33.38, 33.88, 34.38, 34.88],
+        "tolerance_seconds": 1.0,
+        "notes": "Opening freeze at 0-2.75 s and the closing crouched freeze at 31.5-35 s."
+      },
+      {
+        "id": "v6_q2",
+        "query": "a dancer spinning on their head",
+        "timestamps": [22.04, 22.54, 23.04, 23.54, 24.04, 24.54, 25.04, 25.54, 26.04, 26.54, 27.04, 27.54, 28.04, 28.54, 29.04, 29.54, 30.04, 30.54],
+        "tolerance_seconds": 1.0,
+        "notes": "Headstand into headspin from 22 s to about 30.5 s."
+      },
+      {
+        "id": "v6_q3",
+        "query": "a person doing a handstand on the dance floor",
+        "timestamps": [4.25, 4.75, 5.25, 5.75, 6.25, 6.75, 7.25],
+        "tolerance_seconds": 1.0,
+        "notes": "Handstand at 4-7 s."
+      },
+      {
+        "id": "v6_q4",
+        "query": "a basketball hoop in the background",
+        "timestamps": [0.0, 1.25, 2.25, 3.25, 4.25, 5.25, 16.38, 17.46],
+        "tolerance_seconds": 1.0,
+        "notes": "The hoop is visible in the wide opening and again in the 16-18 s wide shot."
+      }
+    ],
+    "07_welding_35s.mp4": [
+      {
+        "id": "v7_q1",
+        "query": "a welder striking an arc with bright sparks",
+        "timestamps": [0.0, 0.71, 1.21, 2.5, 3.29, 3.96, 4.46, 4.96, 5.46, 5.96, 6.84, 7.34, 7.84, 8.76, 9.3, 9.8, 10.3, 10.8, 11.3, 11.8, 12.51, 13.26, 14.26, 14.76, 15.27],
+        "tolerance_seconds": 1.0,
+        "notes": "Welding arc and sparks dominate the first 16 s."
+      },
+      {
+        "id": "v7_q2",
+        "query": "an angle grinder smoothing a metal pipe",
+        "timestamps": [16.35, 16.85, 17.35, 17.85, 18.35],
+        "tolerance_seconds": 1.0,
+        "notes": "The grinder is used on the pipe at 16.5-18.5 s."
+      },
+      {
+        "id": "v7_q3",
+        "query": "a gloved hand holding a metal pipe",
+        "timestamps": [18.85, 19.35, 19.85, 20.69, 21.94, 22.69, 23.19, 23.69, 24.19, 24.69, 25.9, 26.48, 29.49, 32.49, 33.83],
+        "tolerance_seconds": 1.0,
+        "notes": "After the grinder the gloved hand holds and inspects the pipe through to the end."
+      }
+    ]
+  }
+}

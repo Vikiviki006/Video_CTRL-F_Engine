@@ -38,7 +38,8 @@ Formulas
                       (the denominator is K, not |top-K|, so a run that returns
                        fewer than K results is correctly penalised)
 
-    Recall@K(q)     = |{i in top-K : relevant(i)}| / |relevant(q)|
+    Recall@K(q)     = |distinct relevant moments covered by top-K| / |relevant(q)|
+                      (a moment is counted at most once, so Recall@K <= 1.0)
                       undefined when the query has no relevant items -> 0.0
 
     HitRate@K(q)    = 1.0 if any item in top-K is relevant else 0.0
@@ -156,6 +157,46 @@ def _relevant_count(relevant_ids: Sequence[str], relevant_timestamps: Sequence[f
     return len(relevant_ids) or len(relevant_timestamps)
 
 
+def _matched_moments(
+    item: Any,
+    relevant_ids: Sequence[str],
+    relevant_timestamps: Sequence[float],
+    tolerance_seconds: float,
+) -> set:
+    """Return the ground-truth moments this single item matches.
+
+    A retrieved frame can fall within the tolerance of more than one annotated
+    moment, and two retrieved frames can both fall within the tolerance of the
+    *same* moment. Counting frames instead of moments made Recall@K exceed 1.0
+    on dense annotations (the exact bug recorded in AGENT.md). The indices
+    returned here let every count-based metric count each moment at most once.
+
+    Matching follows the same precedence as ``_relevant_count``: ids win when
+    the dataset supplies them, otherwise timestamps are used.
+    """
+    if relevant_ids:
+        item_id = _item_id(item)
+        if item_id is None:
+            return set()
+        return {
+            index
+            for index, value in enumerate(relevant_ids)
+            if str(value) == item_id
+        }
+
+    if relevant_timestamps:
+        ts = _item_timestamp(item)
+        if ts is None:
+            return set()
+        return {
+            index
+            for index, value in enumerate(relevant_timestamps)
+            if abs(ts - float(value)) <= tolerance_seconds
+        }
+
+    return set()
+
+
 # ---------------------------------------------------------------------------
 # Per-query metrics
 # ---------------------------------------------------------------------------
@@ -191,7 +232,12 @@ def recall_at_k(
     relevant_timestamps: Sequence[float] = (),
     tolerance_seconds: float = 2.0,
 ) -> float:
-    """``Recall@K = |relevant in top-K| / |relevant|``.
+    """``Recall@K = |distinct relevant moments in top-K| / |relevant|``.
+
+    A *moment* is counted at most once even when several retrieved frames fall
+    within its tolerance window. Counting frames made Recall@K exceed 1.0 on
+    dense annotations, which is why the numerator is a set of ground-truth
+    indices rather than a frame count.
 
     Returns 0.0 when the query has no ground-truth relevant item, because the
     ratio is undefined and silently returning 1.0 would reward a system for
@@ -202,12 +248,12 @@ def recall_at_k(
     total = _relevant_count(relevant_ids, relevant_timestamps)
     if total == 0:
         return 0.0
-    hits = sum(
-        1
-        for item in list(ranked)[:k]
-        if is_relevant(item, relevant_ids, relevant_timestamps, tolerance_seconds)
-    )
-    return hits / float(total)
+    covered = set()
+    for item in list(ranked)[:k]:
+        covered |= _matched_moments(
+            item, relevant_ids, relevant_timestamps, tolerance_seconds
+        )
+    return len(covered) / float(total)
 
 
 def hit_rate_at_k(
@@ -258,10 +304,17 @@ def average_precision(
     if total == 0:
         return 0.0
 
+    covered = set()
     hits = 0
     score = 0.0
     for index, item in enumerate(ranked, start=1):
-        if is_relevant(item, relevant_ids, relevant_timestamps, tolerance_seconds):
+        matched = _matched_moments(
+            item, relevant_ids, relevant_timestamps, tolerance_seconds
+        )
+        if matched - covered:
+            # Count this item once, and mark every moment it covers as found.
+            # Without this, duplicate hits on one moment could push AP above 1.
+            covered |= matched
             hits += 1
             score += (hits / float(index))
     return score / float(total)
@@ -285,14 +338,20 @@ def dcg_at_k(
     if k < 1:
         raise ValueError(f"k must be >= 1, got {k}")
     total = 0.0
+    covered = set()
     for index, item in enumerate(list(ranked)[:k], start=1):
         if grades is not None:
             item_id = _item_id(item)
             gain = float(grades.get(item_id, 0.0)) if item_id else 0.0
         else:
-            gain = 1.0 if is_relevant(
+            matched = _matched_moments(
                 item, relevant_ids, relevant_timestamps, tolerance_seconds
-            ) else 0.0
+            )
+            if matched - covered:
+                covered |= matched
+                gain = 1.0
+            else:
+                gain = 0.0
         total += gain / math.log2(index + 1)
     return total
 

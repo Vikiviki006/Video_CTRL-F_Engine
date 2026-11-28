@@ -237,3 +237,30 @@ series would be the worst possible outcome, so the table is left empty instead.
 The distinction between "implemented" and "measured" is the whole point of this
 table. The formulas above are real, tested code; the numbers are not yet real,
 and no number in this repository pretends otherwise.
+
+## 13. Per-video study over the seven-video corpus
+
+`experiments/evaluation/evaluate_per_video.py` applies exactly the metrics above
+to the same live pipeline, but **groups queries by video**. Each of the seven
+clips in `experiments/datasets/videos/` gets its own row for every condition
+(A/B/C/D), and the corpus-level row is kept alongside them.
+
+Annotations are in
+`experiments/datasets/evaluation_7videos.annotations.json`. They were produced
+by extracting contact sheets from each clip and listing the retained
+adaptive-keyframe timestamps at which the queried content is actually visible.
+That means:
+
+* a ground-truth moment is always a frame the retriever can return;
+* `tolerance_seconds` is `1.0` on the fast-cut clips (02, 06, 07) so an adjacent
+  but visually different shot cannot be counted as a hit;
+* the two single-shot clips (01, 04) necessarily annotate the whole clip for
+  content queries. Their Recall@K is therefore bounded by `K / num_keyframes`,
+  which is a property of the clip, not a retrieval failure, and is reported as
+  such.
+
+The generated files are `per_video_metrics.csv`, `retrieval_metrics_7videos.csv`,
+`per_video_summary.md` and `predictions_7videos.json`. The figures are
+`per_video_recall_at_k.png`, `per_video_metrics.png`,
+`per_video_condition_comparison.png` and `per_video_heatmap.png`.
+
