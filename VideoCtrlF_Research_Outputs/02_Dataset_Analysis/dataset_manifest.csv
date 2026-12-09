@@ -1,0 +1,8 @@
+video_index,dataset_name,filename,relative_path,category,duration_seconds,fps,total_frames,resolution,file_size_bytes,file_size_mb,num_queries
+1,VideoCtrlF-7Videos (Custom Evaluation Corpus),01_typing_laptop_35s.mp4,experiments/datasets/videos/01_typing_laptop_35s.mp4,typing_laptop,34.72,25.0,868,1080x1920,9240030,8.812,2
+2,VideoCtrlF-7Videos (Custom Evaluation Corpus),02_children_bubbles_35s.mp4,experiments/datasets/videos/02_children_bubbles_35s.mp4,children_bubbles,34.767,30.0,1043,640x360,2840533,2.709,5
+3,VideoCtrlF-7Videos (Custom Evaluation Corpus),03_coastal_drive_35s.mp4,experiments/datasets/videos/03_coastal_drive_35s.mp4,coastal_drive,35.202,29.97,1055,640x360,3015208,2.876,4
+4,VideoCtrlF-7Videos (Custom Evaluation Corpus),04_office_team_30s.mp4,experiments/datasets/videos/04_office_team_30s.mp4,office_team,30.04,25.0,751,640x360,1862154,1.776,2
+5,VideoCtrlF-7Videos (Custom Evaluation Corpus),05_feeding_lambs_40s.mp4,experiments/datasets/videos/05_feeding_lambs_40s.mp4,feeding_lambs,39.84,29.97,1194,640x360,3037239,2.897,3
+6,VideoCtrlF-7Videos (Custom Evaluation Corpus),06_breakdance_35s.mp4,experiments/datasets/videos/06_breakdance_35s.mp4,breakdance,35.375,24.0,849,640x360,2959573,2.822,4
+7,VideoCtrlF-7Videos (Custom Evaluation Corpus),07_welding_35s.mp4,experiments/datasets/videos/07_welding_35s.mp4,welding,35.244,23.976,845,640x360,2143736,2.044,3

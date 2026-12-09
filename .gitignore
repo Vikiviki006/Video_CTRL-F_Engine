@@ -41,7 +41,9 @@ data/media/
 data/frames/
 data/clips/
 data/models/
+data/pgdata/
 *.safetensors
+experiments/research_eval/*.npz
 
 # --- Generated experiment artefacts -----------------------------------------
 # Reproducible from experiments/evaluation/*.py and experiments/visualization/*.py.

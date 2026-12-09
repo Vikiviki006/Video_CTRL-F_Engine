@@ -88,6 +88,94 @@ def extract_adaptive_keyframes(
     return retained
 
 
+def extract_keyframes_with_method(
+    video_path: str,
+    *,
+    method: str = "fixed_threshold",
+    threshold: float = 0.08,
+    min_interval: float = 0.5,
+    max_interval: float = 3.0,
+    window_size: int = 30,
+    mad_lambda: float = 2.5,
+    threshold_min: float = 0.04,
+    threshold_max: float = 0.15,
+    warmup_frames: int = 5,
+    sample_interval: float = 1.0,
+) -> List[Tuple[int, float, np.ndarray]]:
+    """
+    Parameterized keyframe extraction supporting:
+      - ``fixed_threshold``: normalized grayscale MAD >= ``threshold`` with temporal bounds.
+      - ``dynamic_mad``: rolling Median + 1.4826 * MAD adaptive threshold over window ``W``.
+      - ``fixed_interval``: uniform temporal sampling every ``sample_interval`` seconds.
+    Returns list of (frame_number, timestamp_seconds, bgr_frame).
+    """
+    cap = cv2.VideoCapture(video_path)
+    if not cap.isOpened():
+        raise ValueError(f"Cannot open video: {video_path}")
+
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+    retained: List[Tuple[int, float, np.ndarray]] = []
+    prev_gray_small = None
+    last_kept_ts = -999.0
+    diff_history: List[float] = []
+    frame_idx = 0
+
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break
+
+        ts = frame_idx / fps
+        keep = False
+
+        if method == "fixed_interval":
+            if last_kept_ts < 0 or (ts - last_kept_ts) >= sample_interval - 1e-6:
+                keep = True
+        else:
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            small = cv2.resize(gray, (64, 36))
+            if prev_gray_small is None:
+                keep = True
+            else:
+                diff = float(
+                    np.mean(
+                        np.abs(small.astype(np.float32) - prev_gray_small.astype(np.float32))
+                    )
+                    / 255.0
+                )
+                if method == "dynamic_mad":
+                    if len(diff_history) < warmup_frames:
+                        active_thresh = float(np.clip(threshold, threshold_min, threshold_max))
+                    else:
+                        win = np.asarray(diff_history[-window_size:], dtype=np.float32)
+                        med = float(np.median(win))
+                        mad = float(np.median(np.abs(win - med)))
+                        active_thresh = float(
+                            np.clip(med + mad_lambda * 1.4826 * mad, threshold_min, threshold_max)
+                        )
+                    diff_history.append(diff)
+                else:
+                    active_thresh = threshold
+
+                time_since = ts - last_kept_ts
+                if (diff >= active_thresh and time_since >= min_interval) or (
+                    time_since >= max_interval
+                ):
+                    keep = True
+
+            if keep:
+                prev_gray_small = small
+
+        if keep:
+            last_kept_ts = ts
+            retained.append((frame_idx, ts, frame.copy()))
+
+        frame_idx += 1
+
+    cap.release()
+    return retained
+
+
 def process_and_store_embeddings(
     db: Session,
     video_id: uuid.UUID,
