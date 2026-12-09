@@ -215,8 +215,10 @@ class Settings(BaseSettings):
 
     # Bounded graph expansion. Both are HARD caps: traversal stops at whichever
     # is reached first. There is no unbounded BFS/DFS anywhere in the codebase.
-    GRAPH_MAX_DEPTH: int = 2
+    GRAPH_MAX_DEPTH: int = 4
     GRAPH_MAX_NODES: int = 200
+    GRAPH_MAX_NEIGHBOURS_PER_NODE: int = 10
+    GRAPH_MAX_CANDIDATES: int = 60
 
     # An edge is only written when the measured cosine similarity between two
     # frame embeddings is >= this value. Default 0.80 is deliberately strict:

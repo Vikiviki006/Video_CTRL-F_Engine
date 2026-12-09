@@ -1,0 +1,9 @@
+method_id,method_label,group,original_frames,selected_keyframes,reduction_percent,extraction_time_s,embedding_time_s,recall@1,recall@5,recall@10,mrr,map,ndcg@10
+fixed_0.04,Fixed Threshold (0.04),threshold_sweep,6605,400,93.944,5.976,766.51,0.183,0.3776,0.5688,0.7103,0.263,0.5136
+fixed_0.06,Fixed Threshold (0.06),threshold_sweep,6605,339,94.868,5.8192,649.62,0.1793,0.3923,0.6131,0.7131,0.2958,0.5352
+fixed_0.08,"Fixed Threshold (0.08, Baseline)",threshold_sweep,6605,261,96.048,5.7837,500.15,0.1424,0.4015,0.6862,0.7106,0.3084,0.5588
+fixed_0.10,Fixed Threshold (0.10),threshold_sweep,6605,228,96.548,5.4666,436.91,0.1489,0.4261,0.6976,0.7377,0.314,0.5684
+fixed_0.12,Fixed Threshold (0.12),threshold_sweep,6605,205,96.896,5.4793,392.84,0.156,0.4618,0.7285,0.7523,0.335,0.5933
+dynamic_mad,"Dynamic Median-MAD (W=30, lam=2.5)",dynamic,6605,183,97.229,5.9209,350.68,0.1367,0.4325,0.666,0.7268,0.3124,0.5598
+interval_0.5s,Fixed-Rate Sampling (0.5s),sampling,6605,488,92.612,4.3107,935.14,0.1773,0.4141,0.566,0.7105,0.2466,0.4912
+interval_1.0s,Fixed-Rate Sampling (1.0s),sampling,6605,249,96.23,4.3103,477.15,0.1898,0.4658,0.6533,0.7569,0.2643,0.5231

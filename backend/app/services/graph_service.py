@@ -801,6 +801,8 @@ class GraphExpansion:
         self.reached_by: Dict[uuid.UUID, List[GraphEdge]] = defaultdict(list)
         self.truncated_depth = False
         self.truncated_nodes = False
+        self.edges_visited: int = 0
+        self.duplicate_candidates_skipped: int = 0
 
     @property
     def query_count(self) -> int:
@@ -834,6 +836,7 @@ def expand_from_seeds(
     *,
     max_depth: Optional[int] = None,
     max_nodes: Optional[int] = None,
+    max_neighbours_per_node: Optional[int] = None,
     allowed_relationships: Optional[Iterable[str]] = None,
 ) -> GraphExpansion:
     """Expand a bounded neighbourhood around ``seed_frame_ids``.
@@ -903,8 +906,8 @@ def expand_from_seeds(
             break
 
         remaining = node_limit - len(visited)
-        # One query for this level's edges. The LIMIT guarantees we never pull
-        # more edges than the remaining node budget can possibly need.
+        # One query for this level's edges. Ordered deterministically by weight
+        # and confidence descending so any LIMIT truncation is reproducible.
         edge_rows = (
             db.execute(
                 select(GraphEdge)
@@ -912,31 +915,55 @@ def expand_from_seeds(
                     (GraphEdge.source_node_id.in_(list(frontier)))
                     | (GraphEdge.target_node_id.in_(list(frontier)))
                 )
+                .order_by(
+                    GraphEdge.weight.desc(),
+                    GraphEdge.confidence.desc(),
+                    GraphEdge.source_node_id.asc(),
+                    GraphEdge.target_node_id.asc(),
+                )
                 .limit(remaining)
             )
             .scalars()
             .all()
         )
+        expansion.edges_visited += len(edge_rows)
 
         if not edge_rows:
             break
 
         allowed = set(allowed_relationships) if allowed_relationships else None
-        usable = [
-            e
-            for e in edge_rows
-            if allowed is None or e.relationship in allowed
-        ]
+        usable = sorted(
+            (
+                e
+                for e in edge_rows
+                if allowed is None or e.relationship in allowed
+            ),
+            key=lambda e: (
+                -float(e.weight),
+                -float(e.confidence),
+                str(e.source_node_id),
+                str(e.target_node_id),
+                str(e.relationship),
+            ),
+        )
 
         neighbour_ids: Set[uuid.UUID] = set()
+        per_node_count: Dict[uuid.UUID, int] = defaultdict(int)
         for edge in usable:
-            other = (
-                edge.target_node_id
-                if edge.source_node_id in frontier
-                else edge.source_node_id
-            )
-            if other not in visited:
-                neighbour_ids.add(other)
+            src_in = edge.source_node_id in frontier
+            anchor = edge.source_node_id if src_in else edge.target_node_id
+            other = edge.target_node_id if src_in else edge.source_node_id
+            if other in visited:
+                expansion.duplicate_candidates_skipped += 1
+            else:
+                if (
+                    max_neighbours_per_node is not None
+                    and per_node_count[anchor] >= max_neighbours_per_node
+                ):
+                    continue
+                if other not in neighbour_ids:
+                    per_node_count[anchor] += 1
+                    neighbour_ids.add(other)
             expansion.edges.append(edge)
 
         if not neighbour_ids:

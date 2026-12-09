@@ -189,6 +189,8 @@ class RankingConfig:
     graph_scene_coeff: float = 0.25
     graph_edge_conf_coeff: float = 0.20
     graph_temporal_coeff: float = 0.15
+    normalize_vector_scores: bool = False
+    depth_decay: float = 1.0
 
     @property
     def active_weight_sum(self) -> float:
@@ -313,14 +315,27 @@ def direct_similarity(
     node_id: uuid.UUID,
     seed_ids: Set[uuid.UUID],
     edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge],
+    reached_edges: Sequence[GraphEdge] = (),
 ) -> float:
     """GraphScore.direct_similarity - strongest measured SIMILAR_TO link to a seed."""
     best = 0.0
     for seed in seed_ids:
         for key in ((node_id, seed), (seed, node_id)):
             edge = edges_by_pair.get(key)
-            if edge is not None:
+            if edge is not None and edge.relationship == "SIMILAR_TO":
                 best = max(best, clip01(edge.weight))
+    for edge in reached_edges:
+        if edge.relationship != "SIMILAR_TO":
+            continue
+        other = (
+            edge.target_node_id
+            if edge.source_node_id == node_id
+            else edge.source_node_id
+        )
+        if other in seed_ids and (
+            edge.source_node_id == node_id or edge.target_node_id == node_id
+        ):
+            best = max(best, clip01(edge.weight))
     return best
 
 
@@ -393,7 +408,7 @@ def graph_score(
 
     terms = (
         config.graph_direct_coeff
-        * direct_similarity(node_id, seed_ids, edges_by_pair),
+        * direct_similarity(node_id, seed_ids, edges_by_pair, reached_edges),
         config.graph_scene_coeff
         * scene_overlap(scenes_of_node, node_id, seed_ids),
         config.graph_edge_conf_coeff * edge_confidence_score(reached_edges),
@@ -523,13 +538,21 @@ def _index_expansion(
     expansion: GraphExpansion,
 ) -> Tuple[
     Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge],
+    Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge],
     Dict[uuid.UUID, Set[uuid.UUID]],
     Dict[uuid.UUID, float],
 ]:
     """Flatten an expansion into lookup tables. Pure in-memory, no queries."""
-    edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
+    similar_edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
+    temporal_edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
     for edge in expansion.edges:
-        edges_by_pair.setdefault((edge.source_node_id, edge.target_node_id), edge)
+        pair = (edge.source_node_id, edge.target_node_id)
+        if edge.relationship == "SIMILAR_TO":
+            existing = similar_edges_by_pair.get(pair)
+            if existing is None or edge.weight > existing.weight:
+                similar_edges_by_pair[pair] = edge
+        elif edge.relationship in TEMPORAL_RELATIONSHIPS:
+            temporal_edges_by_pair.setdefault(pair, edge)
 
     scenes_of_node: Dict[uuid.UUID, Set[uuid.UUID]] = {}
     node_timestamps: Dict[uuid.UUID, float] = {}
@@ -545,7 +568,7 @@ def _index_expansion(
                 source = expansion.nodes.get(edge.source_node_id)
                 if source is not None and source.node_type == "SCENE":
                     scenes_of_node.setdefault(node.id, set()).add(source.id)
-    return edges_by_pair, scenes_of_node, node_timestamps
+    return similar_edges_by_pair, temporal_edges_by_pair, scenes_of_node, node_timestamps
 
 
 def rank_candidates(
@@ -556,6 +579,8 @@ def rank_candidates(
     window_seconds: Optional[float] = None,
     top_k: Optional[int] = None,
     include_explanations: bool = True,
+    expanded_candidates: Optional[Sequence[Dict[str, Any]]] = None,
+    max_candidates: Optional[int] = None,
 ) -> List[ScoredCandidate]:
     """Re-rank vector candidates using graph context.
 
@@ -584,19 +609,46 @@ def rank_candidates(
     win = settings.TEMPORAL_WINDOW_SECONDS if window_seconds is None else window_seconds
 
     if expansion is None:
-        edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
+        similar_edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
+        temporal_edges_by_pair: Dict[Tuple[uuid.UUID, uuid.UUID], GraphEdge] = {}
         scenes_of_node: Dict[uuid.UUID, Set[uuid.UUID]] = {}
         node_timestamps: Dict[uuid.UUID, float] = {}
         seed_ids: Set[uuid.UUID] = set()
         depth_of: Dict[uuid.UUID, int] = {}
         reached_by: Dict[uuid.UUID, List[GraphEdge]] = {}
     else:
-        edges_by_pair, scenes_of_node, node_timestamps = _index_expansion(expansion)
+        (
+            similar_edges_by_pair,
+            temporal_edges_by_pair,
+            scenes_of_node,
+            node_timestamps,
+        ) = _index_expansion(expansion)
         depth_of = expansion.depth_of
         reached_by = expansion.reached_by
         seed_ids = {nid for nid, d in depth_of.items() if d == 0}
 
-    all_ts = [float(c["timestamp_seconds"]) for c in candidates]
+    # Merge seeds with graph-expanded frame candidates (deduplicated by frame_id).
+    merged_candidates: List[Dict[str, Any]] = []
+    seen_frame_ids: Set[Any] = set()
+    for cand in candidates:
+        fid = cand["frame_id"]
+        if fid not in seen_frame_ids:
+            seen_frame_ids.add(fid)
+            merged_candidates.append(cand)
+    if expanded_candidates:
+        for cand in expanded_candidates:
+            if max_candidates is not None and len(merged_candidates) >= max_candidates:
+                break
+            fid = cand["frame_id"]
+            if fid not in seen_frame_ids:
+                seen_frame_ids.add(fid)
+                merged_candidates.append(cand)
+
+    # Group timestamps by video_id so temporal_score never leaks across videos.
+    ts_by_video: Dict[str, List[Tuple[int, float]]] = {}
+    for idx, c in enumerate(merged_candidates):
+        vid = str(c.get("video_id") or "")
+        ts_by_video.setdefault(vid, []).append((idx, float(c["timestamp_seconds"])))
 
     # Map each candidate frame to its graph node id so the graph terms apply to
     # exactly the frames being ranked.
@@ -606,15 +658,25 @@ def rank_candidates(
             if node.node_type == "FRAME" and node.frame_id is not None:
                 frame_id_to_node.setdefault(node.frame_id, node.id)
 
+    # Precompute min/max raw vector score for optional candidate-pool normalization
+    raw_v_scores = [vector_score(c["vector_score"]) for c in merged_candidates]
+    v_min = min(raw_v_scores) if raw_v_scores else 0.0
+    v_max = max(raw_v_scores) if raw_v_scores else 0.0
+    v_span = v_max - v_min
+
     scored: List[ScoredCandidate] = []
-    for index, cand in enumerate(candidates):
+    for index, cand in enumerate(merged_candidates):
         frame_id = cand["frame_id"]
         ts = float(cand["timestamp_seconds"])
-        v = vector_score(cand["vector_score"])
+        v_raw = raw_v_scores[index]
+        if cfg.normalize_vector_scores and v_span > 1e-9:
+            v = clip01((v_raw - v_min) / v_span)
+        else:
+            v = v_raw
 
-        # Every candidate except this one. Excluding self is essential: a zero
-        # gap to itself would otherwise make temporal_score 1.0 for all.
-        other_ts = all_ts[:index] + all_ts[index + 1 :]
+        # Only compare timestamps within the same video, excluding self.
+        vid = str(cand.get("video_id") or "")
+        other_ts = [t_val for i, t_val in ts_by_video.get(vid, []) if i != index]
         node_id = frame_id_to_node.get(frame_id)
         if node_id is None:
             g = 0.0
@@ -623,16 +685,28 @@ def rank_candidates(
         else:
             reached = reached_by.get(node_id, [])
             depth = depth_of.get(node_id)
-            g = graph_score(
-                node_id,
-                seed_ids,
-                edges_by_pair,
-                reached,
-                scenes_of_node,
-                node_timestamps,
-                cfg,
-                win,
-            )
+            if cfg.graph_weight <= 0.0:
+                g = 0.0
+            else:
+                terms = (
+                    cfg.graph_direct_coeff
+                    * direct_similarity(node_id, seed_ids, similar_edges_by_pair),
+                    cfg.graph_scene_coeff
+                    * scene_overlap(scenes_of_node, node_id, seed_ids),
+                    cfg.graph_edge_conf_coeff * edge_confidence_score(reached),
+                    cfg.graph_temporal_coeff
+                    * temporal_adjacency(
+                        node_id,
+                        node_timestamps,
+                        seed_ids,
+                        temporal_edges_by_pair,
+                        win,
+                    ),
+                )
+                coeff_sum = cfg.graph_coeff_sum
+                g = clip01(sum(terms) / coeff_sum) if coeff_sum > 0.0 else 0.0
+                if depth is not None and depth > 0 and cfg.depth_decay < 1.0:
+                    g = clip01(g * (cfg.depth_decay ** depth))
 
         t = temporal_score(ts, other_ts, win)
 

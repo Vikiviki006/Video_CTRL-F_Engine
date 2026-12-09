@@ -1,0 +1,8 @@
+filename,status,fps_detected,frames_detected,duration_seconds,notes
+01_typing_laptop_35s.mp4,VALID,25.0,868,34.72,Verified via OpenCV VideoCapture
+02_children_bubbles_35s.mp4,VALID,30.0,1043,34.767,Verified via OpenCV VideoCapture
+03_coastal_drive_35s.mp4,VALID,29.97,1055,35.202,Verified via OpenCV VideoCapture
+04_office_team_30s.mp4,VALID,25.0,751,30.04,Verified via OpenCV VideoCapture
+05_feeding_lambs_40s.mp4,VALID,29.97,1194,39.84,Verified via OpenCV VideoCapture
+06_breakdance_35s.mp4,VALID,24.0,849,35.375,Verified via OpenCV VideoCapture
+07_welding_35s.mp4,VALID,23.976,845,35.244,Verified via OpenCV VideoCapture

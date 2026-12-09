@@ -1,0 +1,12 @@
+metric,value
+dataset_name,VideoCtrlF-7Videos (Custom Evaluation Corpus)
+num_videos,7
+num_queries,23
+total_duration_seconds,245.187
+mean_duration_seconds,35.027
+total_raw_frames,6605
+mean_raw_frames_per_video,943.57
+total_size_mb,23.936
+total_annotated_relevant_timestamps,311
+mean_relevant_timestamps_per_query,13.52
+public_benchmark_status,Not ActivityNet/Charades-STA/DiDeMo; custom 7-video corpus

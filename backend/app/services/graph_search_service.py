@@ -35,6 +35,7 @@ from app.core.config import get_settings
 from app.core.constants import FRAMES_MEDIA_PREFIX
 from app.core.logging import setup_logging
 from app.db.vector import cosine_distance_sql
+from app.models.graph import RelationshipType
 from app.schemas.graph import (
     GraphSearchRequest,
     GraphSearchResponse,
@@ -144,11 +145,56 @@ def _thumbnail_basename(thumbnail_path: str) -> str:
     return thumbnail_path.replace("\\", "/").rsplit("/", 1)[-1]
 
 
+def _fetch_expanded_frame_candidates(
+    db: Session,
+    query_embedding: List[float],
+    frame_ids: List[uuid.UUID],
+) -> List[Dict[str, Any]]:
+    """Fetch metadata and vector similarity for graph-expanded FRAME nodes."""
+    if not frame_ids:
+        return []
+    distance = cosine_distance_sql("f.embedding", "emb")
+    sql = f"""
+        SELECT
+            f.id AS frame_id,
+            f.video_id,
+            v.original_filename AS video_name,
+            f.timestamp_seconds,
+            f.thumbnail_path,
+            1 - ({distance}) AS vector_score
+        FROM video_frames f
+        JOIN videos v ON v.id = f.video_id
+        WHERE f.id = ANY(CAST(:frame_ids AS uuid[]))
+          AND v.status = 'ready'
+          AND f.embedding IS NOT NULL
+    """
+    rows = (
+        db.execute(
+            text(sql),
+            {"emb": str(query_embedding), "frame_ids": [str(fid) for fid in frame_ids]},
+        )
+        .mappings()
+        .all()
+    )
+    return [
+        {
+            "frame_id": row["frame_id"],
+            "video_id": row["video_id"],
+            "video_name": row["video_name"],
+            "timestamp_seconds": float(row["timestamp_seconds"]),
+            "thumbnail_url": _thumbnail_url(row["video_id"], row["thumbnail_path"]),
+            "vector_score": float(row["vector_score"]),
+        }
+        for row in rows
+    ]
+
+
 def graph_search(
     db: Session,
     request: GraphSearchRequest,
     *,
     config: Optional[RankingConfig] = None,
+    apply_temporal_grouping: bool = False,
 ) -> GraphSearchResponse:
     """Execute the graph-aware retrieval pipeline.
 
@@ -190,13 +236,32 @@ def graph_search(
     t0 = time.perf_counter()
     depth = min(request.graph_depth, settings.GRAPH_MAX_DEPTH)
     expansion = None
+    expanded_candidates: List[Dict[str, Any]] = []
     if depth > 0 and settings.GRAPH_ENABLED:
         expansion = expand_from_seeds(
             db,
             [c["frame_id"] for c in candidates],
             max_depth=depth,
             max_nodes=settings.GRAPH_MAX_NODES,
+            max_neighbours_per_node=settings.GRAPH_MAX_NEIGHBOURS_PER_NODE,
+            allowed_relationships=(
+                RelationshipType.FOLLOWED_BY.value,
+                RelationshipType.PRECEDES.value,
+                RelationshipType.SIMILAR_TO.value,
+            ),
         )
+        seed_frame_set = {c["frame_id"] for c in candidates}
+        new_frame_ids = [
+            node.frame_id
+            for node in expansion.nodes.values()
+            if node.node_type == "FRAME"
+            and node.frame_id is not None
+            and node.frame_id not in seed_frame_set
+        ]
+        if new_frame_ids:
+            expanded_candidates = _fetch_expanded_frame_candidates(
+                db, query_embedding, new_frame_ids
+            )
     stage_ms["graph_expansion"] = (time.perf_counter() - t0) * 1000.0
 
     graph_available = bool(expansion and expansion.edges)
@@ -221,23 +286,44 @@ def graph_search(
         expansion,
         config=effective_config,
         window_seconds=settings.TEMPORAL_WINDOW_SECONDS,
-        top_k=request.top_k,
+        top_k=None if apply_temporal_grouping else request.top_k,
+        expanded_candidates=expanded_candidates,
+        max_candidates=settings.GRAPH_MAX_CANDIDATES,
     )
     stage_ms["graph_reranking"] = (time.perf_counter() - t0) * 1000.0
+
+    cand_meta = {c["frame_id"]: c for c in candidates}
+    for ec in expanded_candidates:
+        cand_meta.setdefault(ec["frame_id"], ec)
+
+    # --- stage 5 (optional): per-video temporal grouping ------------------
+    t0 = time.perf_counter()
+    if apply_temporal_grouping and scored:
+        from app.services.search_service import _temporal_group
+
+        grouped_dicts = _temporal_group(
+            [
+                {
+                    "frame_id": item.frame_id,
+                    "video_id": item.video_id,
+                    "timestamp_seconds": item.timestamp_seconds,
+                    "score": item.final_score,
+                    "_item": item,
+                }
+                for item in scored
+            ],
+            settings.TEMPORAL_GROUP_WINDOW,
+        )
+        scored = [d["_item"] for d in grouped_dicts[: request.top_k]]
+    stage_ms["temporal_grouping"] = (time.perf_counter() - t0) * 1000.0
 
     results = [
         GraphSearchResult(
             frame_id=item.frame_id,
             video_id=item.video_id,
-            video_name=next(
-                (c["video_name"] for c in candidates if c["frame_id"] == item.frame_id),
-                None,
-            ),
+            video_name=cand_meta.get(item.frame_id, {}).get("video_name"),
             timestamp_seconds=item.timestamp_seconds,
-            thumbnail_url=next(
-                (c["thumbnail_url"] for c in candidates if c["frame_id"] == item.frame_id),
-                None,
-            ),
+            thumbnail_url=cand_meta.get(item.frame_id, {}).get("thumbnail_url"),
             vector_score=item.vector_score,
             graph_score=item.graph_score,
             temporal_score=item.temporal_score,
