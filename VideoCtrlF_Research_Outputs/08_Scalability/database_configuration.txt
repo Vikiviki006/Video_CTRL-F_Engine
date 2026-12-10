@@ -1,0 +1,15 @@
+PostgreSQL Version: PostgreSQL 18.3 on x86_64-windows, compiled by msvc-19.44.35223, 64-bit
+pgvector Extension Version: 0.8.7
+shared_buffers: 128MB
+work_mem: 4MB
+maintenance_work_mem: 64MB
+hnsw.ef_search (default): 40
+Benchmark Embedding Dimension: 1152
+HNSW Index Parameters: m=16, ef_construction=64, opclass=vector_cosine_ops
+Benchmark Scales: [1000, 5000, 10000, 50000, 100000]
+Queries per Scale: 20, top_k=10
+
+Existing video_frames Indexes:
+  - video_frames_pkey: CREATE UNIQUE INDEX video_frames_pkey ON public.video_frames USING btree (id)
+  - idx_video_frames_video_id: CREATE INDEX idx_video_frames_video_id ON public.video_frames USING btree (video_id)
+  - idx_video_frames_embedding: CREATE INDEX idx_video_frames_embedding ON public.video_frames USING hnsw (embedding vector_cosine_ops)

@@ -1,0 +1,36 @@
+{
+  "node_types": [
+    "VIDEO",
+    "SCENE",
+    "FRAME"
+  ],
+  "edge_types": [
+    "CONTAINS",
+    "BELONGS_TO",
+    "FOLLOWED_BY",
+    "PRECEDES",
+    "SIMILAR_TO"
+  ],
+  "graph_similarity_threshold": 0.8,
+  "graph_similar_top_k": 5,
+  "graph_max_edges_per_video": 20000,
+  "graph_scene_window_seconds": 3.0,
+  "temporal_window_seconds": 5.0,
+  "graph_max_depth_default": 2,
+  "graph_max_nodes": 200,
+  "graph_candidate_multiplier": 3,
+  "ranking_weights": {
+    "alpha_vector": 0.65,
+    "beta_graph": 0.2,
+    "gamma_temporal": 0.1,
+    "delta_confidence": 0.05,
+    "a_direct": 0.4,
+    "a_scene": 0.25,
+    "a_edge_conf": 0.2,
+    "a_temporal": 0.15
+  },
+  "enhanced_calibration": {
+    "normalize_vector_scores": true,
+    "depth_decay": 0.7
+  }
+}

@@ -1,0 +1,8 @@
+video_filename,video_id,total_nodes,frame_nodes,scene_nodes,video_nodes,total_edges,similar_to_edges,temporal_edges,structural_edges,graph_build_time_s
+01_typing_laptop_35s.mp4,f448b863-11ab-4934-9ac5-a868f682de3c,14,12,1,1,85,38,22,25,0.8955
+02_children_bubbles_35s.mp4,12a8d365-9d2b-4e3e-b7c0-b30ceb53559e,72,70,1,1,488,209,138,141,0.1551
+03_coastal_drive_35s.mp4,e017d321-8d70-4004-b6e3-df92e9ef2476,35,32,2,1,242,114,62,66,0.0651
+04_office_team_30s.mp4,19579c4f-9738-425a-85a4-e8d7151a1bb9,18,14,3,1,101,44,26,31,0.0295
+05_feeding_lambs_40s.mp4,87d52d8e-77dc-4ae1-839e-5e6a79ad8996,28,21,6,1,162,74,40,48,0.0425
+06_breakdance_35s.mp4,f633f0ca-81bc-4a4e-9719-f1afdabac66c,69,67,1,1,509,242,132,135,0.1409
+07_welding_35s.mp4,2c90929e-49e6-424a-9cbb-cc662f466cd4,49,45,3,1,332,151,88,93,0.088

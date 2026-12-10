@@ -1,0 +1,5 @@
+experiment,depth,avg_expanded_nodes,avg_edges_traversed,recall@1,recall@5,recall@10,mrr,map,ndcg@10,avg_latency_ms,p95_latency_ms,avg_expansion_ms,peak_traced_memory_kb
+Vector_Only_D0,0,0.0,0.0,0.1424,0.4015,0.6862,0.7106,0.3084,0.5588,702.79,749.25,0.02,306.68
+Graph_Expansion_No_Rerank_D2,2,39.3,158.91,0.1424,0.4015,0.6862,0.7106,0.3084,0.5588,979.62,1193.35,163.65,982.69
+Graph_Uncalibrated_Rerank_D2,2,39.3,158.91,0.1281,0.4185,0.6578,0.6737,0.2497,0.5026,1030.99,1300.44,165.25,1011.66
+Graph_Calibrated_Rerank_D2,2,39.3,158.91,0.1424,0.4072,0.6306,0.7055,0.2937,0.5388,1058.47,1342.44,166.12,980.95

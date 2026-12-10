@@ -103,7 +103,12 @@ def main() -> None:
             )
             edge_counts = dict(
                 db.execute(
-                    text("SELECT relationship_type, COUNT(*) FROM graph_edges WHERE video_id = :vid GROUP BY relationship_type"),
+                    text(
+                        "SELECT e.relationship, COUNT(*) "
+                        "FROM graph_edges e "
+                        "JOIN graph_nodes n ON e.source_node_id = n.id "
+                        "WHERE n.video_id = :vid GROUP BY e.relationship"
+                    ),
                     {"vid": str(vid)},
                 ).fetchall()
             )
@@ -161,9 +166,9 @@ def main() -> None:
                 resp = graph_search(db, req, config=cfg)
                 q_ms = (time.perf_counter() - t0) * 1000.0
                 latencies.append(q_ms)
-                exp_latencies.append(float(resp.stage_latencies_ms.get("graph_expansion", 0.0)))
-                expanded_nodes_list.append(int(resp.expanded_nodes))
-                edges_traversed_list.append(int(resp.edges_traversed))
+                exp_latencies.append(float(resp.stage_latency_ms.get("graph_expansion", 0.0)))
+                expanded_nodes_list.append(int(resp.graph_expanded_nodes))
+                edges_traversed_list.append(int(resp.graph_traversed_edges))
 
                 ranked = [
                     {
