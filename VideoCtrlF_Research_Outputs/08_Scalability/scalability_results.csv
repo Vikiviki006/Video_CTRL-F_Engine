@@ -1,0 +1,4 @@
+num_vectors,index_build_time_s,table_size_mb,hnsw_index_size_mb,total_relation_mb,db_size_mb,exact_avg_ms,exact_p95_ms,exact_p99_ms,hnsw_avg_ms,hnsw_p95_ms,hnsw_p99_ms,hnsw_recall@10_vs_exact,speedup_x
+1000,0.776,0.06,7.82,13.27,200.54,6.302,8.575,9.101,1.156,1.478,2.752,0.88,5.45
+5000,6.498,0.31,39.07,65.94,253.21,26.206,37.464,38.08,1.985,2.429,4.212,0.395,13.2
+10000,18.192,0.69,78.13,131.86,319.13,46.844,50.85,51.281,5.281,7.091,33.17,0.26,8.87

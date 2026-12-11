@@ -1,0 +1,7 @@
+num_vectors,search_mode,avg_latency_ms,p95_latency_ms,p99_latency_ms,recall@10_vs_exact
+1000,Exact (Sequential Scan),6.302,8.575,9.101,1.0
+1000,"HNSW (m=16, ef_construction=64, ef_search=40)",1.156,1.478,2.752,0.88
+5000,Exact (Sequential Scan),26.206,37.464,38.08,1.0
+5000,"HNSW (m=16, ef_construction=64, ef_search=40)",1.985,2.429,4.212,0.395
+10000,Exact (Sequential Scan),46.844,50.85,51.281,1.0
+10000,"HNSW (m=16, ef_construction=64, ef_search=40)",5.281,7.091,33.17,0.26
