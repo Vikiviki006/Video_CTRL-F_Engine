@@ -340,16 +340,24 @@ def main() -> None:
     doc.add_heading("20B. External Benchmark Evaluation: Charades-STA (Gao et al., ICCV 2017)", level=1)
     doc.add_paragraph(
         "To validate generalizability beyond the 7-video local corpus, we additionally evaluated VideoCtrl-F on a "
-        "10-video, 10-query test subset of Charades-STA (Gao et al., 'TALL: Temporal Activity Localization via Language Query', "
-        "ICCV 2017; sourced from charades-sta-test-small.csv, 276 adaptive keyframes). Charades-STA pairs indoor daily-activity "
+        "20-video, 21-query test subset of Charades-STA (Gao et al., 'TALL: Temporal Activity Localization via Language Query', "
+        "ICCV 2017; sourced from charades-sta-test-small.csv, 645 adaptive keyframes). Charades-STA pairs indoor daily-activity "
         "videos with natural-language sentence queries and explicit [start, end] temporal boundaries, making it a standard benchmark "
-        "for semantic video retrieval and temporal moment localization."
+        "for semantic video retrieval and temporal moment localization. Across these 20 videos, the SigLIP-2 relational graph contains "
+        "729 nodes (20 VIDEO, 64 SCENE, 645 FRAME) and 11,505 edges (709 structural, 7,604 temporal, and 3,192 SigLIP-2 SIMILAR_TO edges)."
     )
     doc.add_paragraph(
-        "On Charades-STA, uncalibrated D2 graph reranking degrades Recall@1 (0.5786 -> 0.3819), MRR (0.8333 -> 0.7125), and Mean tIoU "
-        "(0.4529 -> 0.3473), confirming the score-scale mismatch observed on the 7-video corpus. Enabling calibrated SigLIP-2 relational "
-        "graph reranking (normalize_vector_scores=True, depth_decay=0.7) restores MRR=0.8333 and improves over Vector-Only D0 on both "
-        "Recall@1 (0.5786 -> 0.5952) and Mean tIoU (0.4529 -> 0.4951, +0.0422) while maintaining Recall@5_IoU0.5=0.8000."
+        "What Was Enhanced Through the Relational Graph Method: Naive vector-only search ranks each frame independently by its "
+        "raw cosine similarity to the text query, ignoring scene structure, temporal continuity, and visually coherent neighboring shots. "
+        "Conversely, the original uncalibrated graph reranker fused raw SigLIP-2 cosine scores (~0.05-0.25) directly with higher-magnitude "
+        "graph scores (~0.40-0.95), causing graph topology to overwhelm semantic relevance and sharply degrading Charades-STA Recall@1 "
+        "(0.6061 -> 0.4692), Recall@5 (0.9077 -> 0.7868), MRR (0.8730 -> 0.7604), and Mean tIoU (0.4306 -> 0.3477). By introducing "
+        "bounded 2-hop traversal over structural (CONTAINS/BELONGS_TO), bidirectional temporal (FOLLOWED_BY/PRECEDES within 5.0s), and "
+        "SigLIP-2 semantic (SIMILAR_TO >= 0.80, top-K=5) edges together with per-query min-max normalization of vector scores "
+        "(normalize_vector_scores=True) and hop-distance exponential decay (depth_decay=0.7), the enhanced relational graph restores "
+        "semantic balance, eliminates uncalibrated degradation, and outperforms Vector-Only D0 on Charades-STA Recall@1 (0.6061 -> 0.6140), "
+        "Recall@5 (0.9077 -> 0.9099), and Mean tIoU (0.4306 -> 0.4507, +0.0201) while matching Recall@10=0.9405 and Recall@5_IoU>=0.5=0.8095 "
+        "(and matching the 7-video corpus gains in MRR and temporal localization when paired with interval grouping)."
     )
     _add_csv_table(doc, OUT_BASE / "12_Charades_STA_Evaluation" / "charades_sta_results.csv")
     _add_csv_table(doc, OUT_BASE / "12_Charades_STA_Evaluation" / "charades_sta_graph_statistics.csv")
