@@ -1,4 +1,6 @@
-num_vectors,index_build_time_s,table_size_mb,hnsw_index_size_mb,total_relation_mb,db_size_mb,exact_avg_ms,exact_p95_ms,exact_p99_ms,hnsw_avg_ms,hnsw_p95_ms,hnsw_p99_ms,hnsw_recall@10_vs_exact,speedup_x
-1000,0.776,0.06,7.82,13.27,200.54,6.302,8.575,9.101,1.156,1.478,2.752,0.88,5.45
-5000,6.498,0.31,39.07,65.94,253.21,26.206,37.464,38.08,1.985,2.429,4.212,0.395,13.2
-10000,18.192,0.69,78.13,131.86,319.13,46.844,50.85,51.281,5.281,7.091,33.17,0.26,8.87
+num_vectors,insert_time_s,cumulative_insert_time_s,index_build_time_s,table_size_mb,hnsw_index_size_mb,total_relation_mb,db_size_mb,exact_avg_ms,exact_p95_ms,exact_p99_ms,exact_qps,hnsw_avg_ms,hnsw_p95_ms,hnsw_p99_ms,hnsw_qps,hnsw_recall@10_vs_exact,hnsw_precision@10_vs_exact,speedup_x,exact_plan,hnsw_plan,status
+1000,1.217,1.217,0.706,0.06,7.82,13.27,200.56,5.38,5.993,6.205,185.89,1.262,1.522,2.034,792.19,0.875,0.875,4.26,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+5000,4.561,5.778,6.448,0.31,39.07,65.95,253.24,22.695,24.518,25.295,44.06,2.109,2.491,3.331,474.09,0.375,0.375,10.76,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+10000,6.062,11.839,15.383,0.81,78.13,131.98,319.28,46.159,51.011,51.987,21.66,4.026,4.812,6.522,248.36,0.25,0.25,11.46,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+25000,18.645,30.484,52.44,1.44,195.32,329.23,516.52,135.847,164.446,166.474,7.36,10.772,13.617,18.523,92.83,0.145,0.145,12.61,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+50000,30.209,60.694,117.572,2.88,390.63,658.38,845.68,506.288,521.402,539.48,1.98,17.393,23.158,23.24,57.49,0.05,0.05,29.11,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),COMPLETED

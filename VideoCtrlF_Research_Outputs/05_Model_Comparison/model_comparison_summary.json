@@ -1,0 +1,63 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
+    "torch_version": "2.15.0+cpu",
+    "cuda_available": false,
+    "device_used": "cpu"
+  },
+  "config": {
+    "batch_size": 16,
+    "amp": true,
+    "use_cache": true,
+    "limit_videos": 0,
+    "limit_frames": 0,
+    "limit_queries": 0
+  },
+  "models": [
+    {
+      "model_name": "openai/clip-vit-large-patch14",
+      "embedding_dim": 768,
+      "device": "cpu",
+      "num_keyframes": 261,
+      "num_queries": 23,
+      "cache_hits": 4,
+      "model_load_time_s": 3.548,
+      "total_image_encode_s": 174.969,
+      "ms_per_frame": 680.81,
+      "avg_text_encode_ms": 111.13,
+      "avg_query_latency_ms": 115.48,
+      "p95_query_latency_ms": 101.34,
+      "total_inference_time_s": 181.445,
+      "peak_memory_mb": "N/A",
+      "precision@1": 0.6087,
+      "precision@5": 0.6609,
+      "precision@10": 0.6348,
+      "recall@1": 0.1304,
+      "recall@5": 0.4536,
+      "recall@10": 0.6548,
+      "mrr": 0.7304,
+      "map": 0.4099,
+      "ndcg@10": 0.5404,
+      "status": "COMPLETED",
+      "notes": "Full corpus (7/7 videos, 261 frames, 23 queries)"
+    }
+  ],
+  "execution_log": [
+    {
+      "model_name": "openai/clip-vit-large-patch14",
+      "device": "cpu",
+      "batch_size": 16,
+      "amp_enabled": false,
+      "num_keyframes": 261,
+      "cache_hits": 4,
+      "num_queries": 23,
+      "model_load_time_s": 3.548,
+      "image_encode_s": 174.969,
+      "total_time_s": 181.445,
+      "peak_memory_mb": "N/A",
+      "status": "COMPLETED",
+      "error": ""
+    }
+  ]
+}

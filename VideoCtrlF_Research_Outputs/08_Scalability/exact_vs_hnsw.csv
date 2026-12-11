@@ -1,7 +1,11 @@
-num_vectors,search_mode,avg_latency_ms,p95_latency_ms,p99_latency_ms,recall@10_vs_exact
-1000,Exact (Sequential Scan),6.302,8.575,9.101,1.0
-1000,"HNSW (m=16, ef_construction=64, ef_search=40)",1.156,1.478,2.752,0.88
-5000,Exact (Sequential Scan),26.206,37.464,38.08,1.0
-5000,"HNSW (m=16, ef_construction=64, ef_search=40)",1.985,2.429,4.212,0.395
-10000,Exact (Sequential Scan),46.844,50.85,51.281,1.0
-10000,"HNSW (m=16, ef_construction=64, ef_search=40)",5.281,7.091,33.17,0.26
+num_vectors,search_mode,avg_latency_ms,p95_latency_ms,p99_latency_ms,qps,recall@10_vs_exact,precision@10_vs_exact,plan_node,status
+1000,Exact (Sequential Scan),5.38,5.993,6.205,185.89,1.0,1.0,Limit -> Sort -> Seq Scan,COMPLETED
+1000,"HNSW (m=16, ef_construction=64, ef_search=40)",1.262,1.522,2.034,792.19,0.875,0.875,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+5000,Exact (Sequential Scan),22.695,24.518,25.295,44.06,1.0,1.0,Limit -> Sort -> Seq Scan,COMPLETED
+5000,"HNSW (m=16, ef_construction=64, ef_search=40)",2.109,2.491,3.331,474.09,0.375,0.375,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+10000,Exact (Sequential Scan),46.159,51.011,51.987,21.66,1.0,1.0,Limit -> Sort -> Seq Scan,COMPLETED
+10000,"HNSW (m=16, ef_construction=64, ef_search=40)",4.026,4.812,6.522,248.36,0.25,0.25,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+25000,Exact (Sequential Scan),135.847,164.446,166.474,7.36,1.0,1.0,Limit -> Sort -> Seq Scan,COMPLETED
+25000,"HNSW (m=16, ef_construction=64, ef_search=40)",10.772,13.617,18.523,92.83,0.145,0.145,Limit -> Index Scan(idx_bench_hnsw),COMPLETED
+50000,Exact (Sequential Scan),506.288,521.402,539.48,1.98,1.0,1.0,Limit -> Sort -> Seq Scan,COMPLETED
+50000,"HNSW (m=16, ef_construction=64, ef_search=40)",17.393,23.158,23.24,57.49,0.05,0.05,Limit -> Index Scan(idx_bench_hnsw),COMPLETED

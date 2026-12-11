@@ -1,0 +1,2 @@
+model_name,device,batch_size,amp_enabled,num_keyframes,cache_hits,num_queries,model_load_time_s,image_encode_s,total_time_s,peak_memory_mb,status,error
+openai/clip-vit-large-patch14,cpu,16,False,261,4,23,3.548,174.969,181.445,N/A,COMPLETED,

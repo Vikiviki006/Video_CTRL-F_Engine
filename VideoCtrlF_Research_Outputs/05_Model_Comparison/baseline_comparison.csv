@@ -1,7 +1,5 @@
-model_name,modality,status,embedding_dim,recall@1,recall@5,recall@10,mrr,map,ndcg@10,avg_query_latency_ms,notes
-openai/clip-vit-large-patch14,Image-Text Dual Encoder,EVALUATED,768,0.1304,0.4536,0.6548,0.7304,0.4099,0.5404,650.64,"Evaluated on 261 keyframes, 23 queries (cpu)"
-google/siglip-so400m-patch14-384,Image-Text Dual Encoder,BLOCKED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Timed out >300s on CPU even with --limit-videos 2 (82 frames)
-google/siglip2-so400m-patch14-384,Image-Text Dual Encoder,BLOCKED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Timed out >300s on CPU even with --limit-videos 2 (82 frames)
-VideoCLIP,Video-Text Encoder,PENDING,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and fairseq/video-text dependencies unavailable in offline environment
-X-CLIP,Video-Text Encoder,PENDING,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Video-temporal checkpoint not present in local offline HF cache
-Frozen-in-Time,Video-Text Encoder,PENDING,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and upstream repository dependencies unavailable in offline environment
+model_name,modality,status,embedding_dim,precision@1,precision@5,precision@10,recall@1,recall@5,recall@10,mrr,map,ndcg@10,avg_query_latency_ms,notes
+openai/clip-vit-large-patch14,Image-Text Dual Encoder,COMPLETED,768,0.6087,0.6609,0.6348,0.1304,0.4536,0.6548,0.7304,0.4099,0.5404,115.48,"Full corpus (7/7 videos, 261 frames, 23 queries)"
+VideoCLIP,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and fairseq/video-text dependencies unavailable in offline environment
+X-CLIP,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Video-temporal checkpoint (microsoft/xclip-*) not present in local offline HF cache
+Frozen-in-Time,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and upstream repository dependencies unavailable in offline environment

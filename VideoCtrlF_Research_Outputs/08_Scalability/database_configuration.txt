@@ -2,11 +2,12 @@ PostgreSQL Version: PostgreSQL 18.3 on x86_64-windows, compiled by msvc-19.44.35
 pgvector Extension Version: 0.8.7
 shared_buffers: 128MB
 work_mem: 4MB
-maintenance_work_mem: 64MB
+maintenance_work_mem (session default): 64MB
+maintenance_work_mem (index build): 512MB
 hnsw.ef_search (default): 40
 Benchmark Embedding Dimension: 1152
 HNSW Index Parameters: m=16, ef_construction=64, opclass=vector_cosine_ops
-Benchmark Scales: [1000, 5000, 10000, 50000, 100000]
+Benchmark Scales: [1000, 5000, 10000, 25000, 50000]
 Queries per Scale: 20, top_k=10
 
 Existing video_frames Indexes:

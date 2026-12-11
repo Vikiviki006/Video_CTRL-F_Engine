@@ -1,0 +1,6 @@
+num_vectors,status,insert_time_s,index_build_time_s,exact_total_s,hnsw_total_s,exact_plan,hnsw_plan,error
+1000,COMPLETED,1.217,0.706,0.108,0.025,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),
+5000,COMPLETED,4.561,6.448,0.454,0.042,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),
+10000,COMPLETED,6.062,15.383,0.923,0.081,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),
+25000,COMPLETED,18.645,52.44,2.717,0.216,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),
+50000,COMPLETED,30.209,117.572,10.126,0.348,Limit -> Sort -> Seq Scan,Limit -> Index Scan(idx_bench_hnsw),
