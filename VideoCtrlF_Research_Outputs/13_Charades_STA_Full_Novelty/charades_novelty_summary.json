@@ -1,0 +1,88 @@
+{
+  "device": "cuda",
+  "torch_version": "2.14.1+cu126",
+  "num_videos": 138,
+  "num_queries": 150,
+  "num_keyframes": 3697,
+  "total_graph_build_ms": 184.28,
+  "avg_graph_build_ms_per_video": 1.335,
+  "best_smooth_params": {
+    "temporal_weight": 0.15,
+    "similar_weight": 0.05
+  },
+  "explainability": {
+    "promoted_queries_over_vector": 12,
+    "promoted_with_traceable_path": 12,
+    "path_faithfulness_rate": 1.0
+  },
+  "results": [
+    {
+      "method": "Vector_Only_D0",
+      "num_videos": 138,
+      "num_queries": 150,
+      "num_keyframes": 3697,
+      "recall@1": 0.5185,
+      "recall@5": 0.8575,
+      "recall@10": 0.962,
+      "mrr": 0.7907,
+      "map": 0.274,
+      "ndcg@10": 0.429,
+      "mean_tiou": 0.3738,
+      "r@5_iou_0.3": 0.8533,
+      "r@5_iou_0.5": 0.6067,
+      "r@5_iou_0.7": 0.3467,
+      "avg_graph_rank_ms": 0.053
+    },
+    {
+      "method": "Graph_D2_Linear_Uncalibrated",
+      "num_videos": 138,
+      "num_queries": 150,
+      "num_keyframes": 3697,
+      "recall@1": 0.4765,
+      "recall@5": 0.7469,
+      "recall@10": 0.9235,
+      "mrr": 0.7213,
+      "map": 0.2251,
+      "ndcg@10": 0.3806,
+      "mean_tiou": 0.3251,
+      "r@5_iou_0.3": 0.74,
+      "r@5_iou_0.5": 0.5333,
+      "r@5_iou_0.7": 0.3067,
+      "avg_graph_rank_ms": 0.267
+    },
+    {
+      "method": "Graph_D2_Calibrated",
+      "num_videos": 138,
+      "num_queries": 150,
+      "num_keyframes": 3697,
+      "recall@1": 0.5233,
+      "recall@5": 0.8362,
+      "recall@10": 0.962,
+      "mrr": 0.7793,
+      "map": 0.269,
+      "ndcg@10": 0.4212,
+      "mean_tiou": 0.3789,
+      "r@5_iou_0.3": 0.8467,
+      "r@5_iou_0.5": 0.58,
+      "r@5_iou_0.7": 0.3267,
+      "avg_graph_rank_ms": 0.27
+    },
+    {
+      "method": "Graph_D2_Smooth",
+      "num_videos": 138,
+      "num_queries": 150,
+      "num_keyframes": 3697,
+      "recall@1": 0.5342,
+      "recall@5": 0.8465,
+      "recall@10": 0.9537,
+      "mrr": 0.7965,
+      "map": 0.2729,
+      "ndcg@10": 0.427,
+      "mean_tiou": 0.3812,
+      "r@5_iou_0.3": 0.8333,
+      "r@5_iou_0.5": 0.5867,
+      "r@5_iou_0.7": 0.3467,
+      "avg_graph_rank_ms": 0.263
+    }
+  ]
+}

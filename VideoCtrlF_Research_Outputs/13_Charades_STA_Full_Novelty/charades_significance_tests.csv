@@ -1,0 +1,22 @@
+comparison,metric,n,mean_base,mean_enh,mean_diff,ci95_low,ci95_high,ttest_p,wilcoxon_p,cohens_d,sig_p05
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,recall@1,150,0.5185,0.4765,-0.0421,-0.0951,0.0092,0.118878,0.129472,-0.1281,False
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,recall@5,150,0.8575,0.7469,-0.1107,-0.1618,-0.0634,2.4e-05,2.4e-05,-0.3565,True
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,recall@10,150,0.962,0.9235,-0.0385,-0.0632,-0.0176,0.001472,0.000859,-0.2646,True
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,mrr,150,0.7907,0.7213,-0.0694,-0.1159,-0.0247,0.002947,0.000925,-0.2468,True
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,map,150,0.274,0.2251,-0.0489,-0.0768,-0.0239,0.000378,7.7e-05,-0.297,True
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,ndcg@10,150,0.429,0.3806,-0.0484,-0.0745,-0.0231,0.000302,0.000211,-0.3021,True
+Graph_D2_Linear_Uncalibrated vs Vector_Only_D0,top1_tiou,150,0.3738,0.3251,-0.0486,-0.0881,-0.0111,0.01338,0.022669,-0.2044,True
+Graph_D2_Calibrated vs Vector_Only_D0,recall@1,150,0.5185,0.5233,0.0048,-0.0072,0.0177,0.455149,0.400236,0.0611,False
+Graph_D2_Calibrated vs Vector_Only_D0,recall@5,150,0.8575,0.8362,-0.0213,-0.0473,0.0031,0.092831,0.055203,-0.1381,False
+Graph_D2_Calibrated vs Vector_Only_D0,recall@10,150,0.962004,0.962004,0.0,0.0,0.0,1.0,1.0,0.0,False
+Graph_D2_Calibrated vs Vector_Only_D0,mrr,150,0.7907,0.7793,-0.0114,-0.024,-0.0011,0.052577,0.056483,-0.1595,False
+Graph_D2_Calibrated vs Vector_Only_D0,map,150,0.274,0.269,-0.0051,-0.0123,0.0034,0.204821,0.00395,-0.104,True
+Graph_D2_Calibrated vs Vector_Only_D0,ndcg@10,150,0.429,0.4212,-0.0078,-0.015,-0.0006,0.032248,0.005028,-0.1765,True
+Graph_D2_Calibrated vs Vector_Only_D0,top1_tiou,150,0.3738,0.3789,0.0051,-0.0039,0.0149,0.286818,0.400814,0.0873,False
+Graph_D2_Smooth vs Vector_Only_D0,recall@1,150,0.5185,0.5342,0.0157,-0.0008,0.0353,0.091086,0.099351,0.1389,False
+Graph_D2_Smooth vs Vector_Only_D0,recall@5,150,0.8575,0.8465,-0.011,-0.0296,0.0092,0.262207,0.074462,-0.0919,False
+Graph_D2_Smooth vs Vector_Only_D0,recall@10,150,0.962,0.9537,-0.0083,-0.0188,-0.0005,0.07197,0.067889,-0.148,False
+Graph_D2_Smooth vs Vector_Only_D0,mrr,150,0.7907,0.7965,0.0058,-0.0078,0.0208,0.421498,0.419728,0.0658,False
+Graph_D2_Smooth vs Vector_Only_D0,map,150,0.274,0.2729,-0.0011,-0.0064,0.0044,0.694238,0.586265,-0.0322,False
+Graph_D2_Smooth vs Vector_Only_D0,ndcg@10,150,0.429,0.427,-0.002,-0.0088,0.0047,0.565497,0.599709,-0.047,False
+Graph_D2_Smooth vs Vector_Only_D0,top1_tiou,150,0.3738,0.3812,0.0074,-0.0064,0.0228,0.31734,0.346522,0.0819,False

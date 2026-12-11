@@ -1,0 +1,4 @@
+architecture,videos,total_nodes,total_edges,build_ms_total,avg_build_ms_per_video,avg_2hop_traversal_ms,json_sync_overhead_ms,notes
+In-Process Adjacency Dict (VideoCtrl-F Eval),138,4347,60321,184.27,1.335,0.26,0.0,Zero external graph engine or serialization overhead
+Separate NetworkX Graph Store + JSON Sync,138,3697,7118,9.66,0.07,0.004,0.0115,Dual-store graph construction + 2-hop BFS + JSON payload sync (excludes network RTT)
+PostgreSQL 18 + pgvector Single-DB (Measured Enh 2),7,285,1919,1416.6,202.37,121.83,0.0,ACID durable storage + pgvector HNSW + SQL graph traversal in one DB

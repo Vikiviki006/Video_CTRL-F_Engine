@@ -1,0 +1,13 @@
+query_id,video_id,query,gt_interval,vector_top1_tiou,graph_top1_tiou,vector_mrr,graph_mrr,graph_top1_frame,traceable_edge_path
+charades_074_1F706,1F706,person a girl runs into the room.,"[0.00, 3.40]",0.7353,0.9893,1.0,1.0,1F706::28,SEED
+charades_129_2AG8W,2AG8W,person start running through the hallway.,"[7.20, 12.00]",0.0,0.1681,0.3333,0.3333,2AG8W::92,SEED
+charades_110_4BIMI,4BIMI,person takes a cup.,"[18.80, 23.70]",0.0,0.0709,0.5,1.0,4BIMI::616,SEED
+charades_002_KCRQU,KCRQU,the person opens the refrigerator.,"[17.20, 24.30]",0.1496,0.5601,1.0,1.0,KCRQU::673,SEED
+charades_081_NB0IB,NB0IB,a person opens a pantry door.,"[0.00, 5.50]",0.0,0.0,0.125,0.1667,NB0IB::263,SEED
+charades_127_OE243,OE243,a person takes a box off some stairs.,"[0.00, 3.90]",0.641,0.8065,1.0,1.0,OE243::56,SEED
+charades_095_RX7TC,RX7TC,person takes several bites of an unknown food item.,"[0.00, 6.40]",0.0,0.0,0.3333,0.5,RX7TC::514,SEED
+charades_040_T63X2,T63X2,person start laughing.,"[22.20, 36.00]",0.0,0.3392,0.5,1.0,T63X2::317,SEED
+charades_058_UR5TU,UR5TU,a person opens a pantry door.,"[0.40, 7.40]",0.0095,0.7143,1.0,1.0,UR5TU::123,SEED
+charades_097_URAIM,URAIM,the person takes a picture from the table.,"[13.70, 20.40]",0.0,0.0,0.3333,0.5,URAIM::708,SEED
+charades_079_VXZBA,VXZBA,person begins laughing.,"[20.30, 25.90]",0.0497,0.0497,0.1667,0.25,VXZBA::546,SEED
+charades_028_WM6RQ,WM6RQ,person take food.,"[11.30, 16.80]",0.0,0.0029,0.5,1.0,WM6RQ::462,SEED
