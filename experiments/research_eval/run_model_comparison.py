@@ -1,6 +1,7 @@
 """Enhancement 3: Vision-language encoder comparison on the identical 7-video corpus (261 keyframes, 23 queries)."""
 from __future__ import annotations
 
+import argparse
 import csv
 import gc
 import json
@@ -88,6 +89,7 @@ def _evaluate_model(
     frames_by_video: Dict[str, List[Tuple[int, float, Image.Image]]],
     queries: List[Dict[str, Any]],
     device: str,
+    status_label: str = "EVALUATED",
 ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
     print(f"\n=== Evaluating {model_name} on {device} ===")
     t_load0 = time.perf_counter()
@@ -202,7 +204,7 @@ def _evaluate_model(
         "mrr": round(agg["mrr"], 4),
         "map": round(agg["map"], 4),
         "ndcg@10": round(agg["ndcg@10"], 4),
-        "status": "EVALUATED",
+        "status": status_label,
     }
 
     del model, processor
@@ -214,10 +216,19 @@ def _evaluate_model(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit-videos", type=int, default=0, help="Limit number of videos for reduced workload")
+    args = parser.parse_args()
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     video_files = sorted(VIDEOS_DIR.glob("*.mp4"))
+    status_label = "EVALUATED"
+    if args.limit_videos and args.limit_videos < len(video_files):
+        video_files = video_files[: args.limit_videos]
+        status_label = f"REDUCED ({len(video_files)}/7 videos)"
+    allowed_videos = {vf.name for vf in video_files}
     frames_by_video: Dict[str, List[Tuple[int, float, Image.Image]]] = {}
     total_kf = 0
     for vf in video_files:
@@ -235,6 +246,8 @@ def main() -> None:
 
     queries: List[Dict[str, Any]] = []
     for fname, q_list in ann_data["videos"].items():
+        if fname not in allowed_videos:
+            continue
         for q in q_list:
             queries.append({
                 "id": q["id"],
@@ -246,18 +259,31 @@ def main() -> None:
 
     encoder_rows: List[Dict[str, Any]] = []
     all_pq_rows: List[Dict[str, Any]] = []
+    enc_csv = OUT_DIR / "encoder_comparison.csv"
+    pq_csv = OUT_DIR / "per_query_encoder_comparison.csv"
+    done_models: set[str] = set()
+    if enc_csv.exists():
+        with open(enc_csv, "r", encoding="utf-8", newline="") as f:
+            encoder_rows = list(csv.DictReader(f))
+            done_models = {r["model_name"] for r in encoder_rows if r.get("model_name")}
+    if pq_csv.exists():
+        with open(pq_csv, "r", encoding="utf-8", newline="") as f:
+            all_pq_rows = list(csv.DictReader(f))
+
     for m in MODELS:
-        row, pq_rows = _evaluate_model(m, frames_by_video, queries, device)
+        if m in done_models:
+            print(f"  Skipping {m} (already saved in {enc_csv})")
+            continue
+        row, pq_rows = _evaluate_model(m, frames_by_video, queries, device, status_label=status_label)
         encoder_rows.append(row)
         all_pq_rows.extend(pq_rows)
+        _write_csv(enc_csv, encoder_rows)
+        _write_csv(pq_csv, all_pq_rows)
         print(
             f"  {m}: R@1={row['recall@1']:.4f}, R@5={row['recall@5']:.4f}, "
             f"R@10={row['recall@10']:.4f}, MRR={row['mrr']:.4f}, MAP={row['map']:.4f}, "
             f"nDCG@10={row['ndcg@10']:.4f}, ms/frame={row['ms_per_frame']}"
         )
-
-    _write_csv(OUT_DIR / "encoder_comparison.csv", encoder_rows)
-    _write_csv(OUT_DIR / "per_query_encoder_comparison.csv", all_pq_rows)
 
     baseline_rows: List[Dict[str, Any]] = []
     for r in encoder_rows:

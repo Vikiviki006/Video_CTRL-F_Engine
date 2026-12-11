@@ -1,6 +1,7 @@
 """Enhancement 6: PostgreSQL + pgvector Exact vs. HNSW scalability benchmark (1k to 100k vectors)."""
 from __future__ import annotations
 
+import argparse
 import csv
 import io
 import os
@@ -64,6 +65,11 @@ def _percentile(values: List[float], p: float) -> float:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scales", type=str, default="", help="Comma-separated scales")
+    args = parser.parse_args()
+    scales = [int(x) for x in args.scales.split(",") if x.strip()] if args.scales else SCALES
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(42)
 
@@ -120,7 +126,7 @@ def main() -> None:
         exact_vs_hnsw_rows: List[Dict[str, Any]] = []
         current_count = 0
 
-        for target_n in SCALES:
+        for target_n in scales:
             delta = target_n - current_count
             if delta > 0:
                 print(f"Inserting {delta} vectors (target={target_n})...")
@@ -218,6 +224,9 @@ def main() -> None:
                 "p99_latency_ms": round(_percentile(hnsw_lat_ms, 99), 3),
                 "recall@10_vs_exact": round(mean_recall, 4),
             })
+
+            _write_csv(OUT_DIR / "scalability_results.csv", scalability_rows)
+            _write_csv(OUT_DIR / "exact_vs_hnsw.csv", exact_vs_hnsw_rows)
 
             print(
                 f"N={target_n}: build={idx_build_s:.2f}s, exact={ex_stats['avg_ms']:.2f}ms, "

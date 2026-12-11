@@ -109,15 +109,21 @@ def main() -> None:
     _write_csv(OUT_DIR / "confidence_intervals.csv", ci_rows)
 
     sig_rows: List[Dict[str, Any]] = []
-    comparisons = [
-        ("Ablation: Stage E vs Stage A", ablation["A"], ablation["E"], METRICS_ALL),
-        ("Ablation: Stage E vs Stage B", ablation["B"], ablation["E"], METRICS_ALL),
-        ("Ablation: Stage E vs Stage D", ablation["D"], ablation["E"], METRICS_ALL),
-        ("Encoder: SigLIP-2 vs CLIP-L/14", encoders["openai/clip-vit-large-patch14"], encoders["google/siglip2-so400m-patch14-384"], METRICS_IR),
-        ("Encoder: SigLIP-2 vs SigLIP-1", encoders["google/siglip-so400m-patch14-384"], encoders["google/siglip2-so400m-patch14-384"], METRICS_IR),
-    ]
+    comparisons = []
+    if "A" in ablation and "E" in ablation:
+        comparisons.append(("Ablation: Stage E vs Stage A", ablation["A"], ablation["E"], METRICS_ALL))
+    if "B" in ablation and "E" in ablation:
+        comparisons.append(("Ablation: Stage E vs Stage B", ablation["B"], ablation["E"], METRICS_ALL))
+    if "D" in ablation and "E" in ablation:
+        comparisons.append(("Ablation: Stage E vs Stage D", ablation["D"], ablation["E"], METRICS_ALL))
+    if "openai/clip-vit-large-patch14" in encoders and "google/siglip2-so400m-patch14-384" in encoders:
+        comparisons.append(("Encoder: SigLIP-2 vs CLIP-L/14", encoders["openai/clip-vit-large-patch14"], encoders["google/siglip2-so400m-patch14-384"], METRICS_IR))
+    if "google/siglip-so400m-patch14-384" in encoders and "google/siglip2-so400m-patch14-384" in encoders:
+        comparisons.append(("Encoder: SigLIP-2 vs SigLIP-1", encoders["google/siglip-so400m-patch14-384"], encoders["google/siglip2-so400m-patch14-384"], METRICS_IR))
     for label, base_map, enh_map, metrics in comparisons:
         qids = sorted(set(base_map.keys()) & set(enh_map.keys()))
+        if not qids:
+            continue
         for m in metrics:
             b_arr = np.array([base_map[q][m] for q in qids], dtype=np.float64)
             e_arr = np.array([enh_map[q][m] for q in qids], dtype=np.float64)

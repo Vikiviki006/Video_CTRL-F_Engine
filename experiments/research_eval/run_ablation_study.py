@@ -129,9 +129,14 @@ def main() -> None:
 
         # --- Stage A: Vector only (fixed-rate 1.0s sampling from cached SigLIP-2 embeddings) ---
         npz = np.load(CACHE_PATH, allow_pickle=False)
-        keys_arr = npz["keys"]
-        embs_arr = npz["embeddings"]
-        cache_map = {str(k): embs_arr[i] for i, k in enumerate(keys_arr)}
+        if "keys" in npz.files and "embeddings" in npz.files:
+            keys_arr = npz["keys"]
+            embs_arr = npz["embeddings"]
+            cache_map = {str(k): embs_arr[i] for i, k in enumerate(keys_arr)}
+            sep = ":"
+        else:
+            cache_map = {str(k): npz[k] for k in npz.files}
+            sep = "::"
 
         video_files = sorted(VIDEOS_DIR.glob("*.mp4"))
         interval_frames: Dict[str, List[Dict[str, Any]]] = {}
@@ -139,7 +144,9 @@ def main() -> None:
             extracted = extract_keyframes_with_method(str(vf), method="fixed_interval", sample_interval=1.0)
             flist = []
             for fnum, ts, _ in extracted:
-                k = f"{vf.name}:{fnum}"
+                k = f"{vf.name}{sep}{fnum}"
+                if k not in cache_map:
+                    k = f"{vf.name}:{fnum}"
                 flist.append({
                     "frame_id": k,
                     "video_id": str(video_id_map[vf.name]),
@@ -221,6 +228,8 @@ def main() -> None:
                     "ndcg@10": round(ndcg_at_k(ranked, 10, [], ts, tol), 4),
                     "mean_tiou": round(tr_q["mean_temporal_iou"], 4),
                 })
+            _write_csv(OUT_DIR / "ablation_results.csv", summary_rows)
+            _write_csv(OUT_DIR / "ablation_per_query.csv", per_query_rows)
 
         _record_stage("A", "Vector only (fixed-rate 1.0s sampling)", runs_a, lat_a, DEFAULT_CLIP_HALF_WIDTH, sampling_index_s)
 
