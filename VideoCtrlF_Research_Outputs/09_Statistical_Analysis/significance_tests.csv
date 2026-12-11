@@ -1,0 +1,22 @@
+comparison,metric,n,mean_baseline,mean_enhanced,mean_diff,paired_boot_ci95_low,paired_boot_ci95_high,ttest_p_value,wilcoxon_p_value,cohens_d,significant_p05
+Ablation: Stage E vs Stage A,recall@1,23,0.1897,0.1424,-0.0474,-0.1237,0.0022,0.18097,0.12819,-0.2881,False
+Ablation: Stage E vs Stage A,recall@5,23,0.4658,0.3714,-0.0944,-0.2627,0.0736,0.288265,0.188528,-0.2269,False
+Ablation: Stage E vs Stage A,recall@10,23,0.6533,0.3938,-0.2595,-0.4257,-0.0802,0.007979,0.009383,-0.6083,True
+Ablation: Stage E vs Stage A,mrr,23,0.7569,0.7623,0.0054,-0.1123,0.0982,0.921514,0.553404,0.0208,False
+Ablation: Stage E vs Stage A,map,23,0.2643,0.1368,-0.1275,-0.1955,-0.0594,0.001416,0.003665,-0.7608,True
+Ablation: Stage E vs Stage A,ndcg@10,23,0.5231,0.3191,-0.2039,-0.309,-0.0966,0.001088,0.002972,-0.7835,True
+Ablation: Stage E vs Stage A,mean_tiou,23,0.2964,0.3686,0.0722,-0.0886,0.2318,0.391476,0.331832,0.1823,False
+Ablation: Stage E vs Stage B,recall@1,23,0.1424,0.1424,0.0,0.0,0.0,1.0,1.0,0.0,False
+Ablation: Stage E vs Stage B,recall@5,23,0.4015,0.3714,-0.0301,-0.1636,0.114,0.678589,0.375373,-0.0876,False
+Ablation: Stage E vs Stage B,recall@10,23,0.6862,0.3938,-0.2925,-0.4436,-0.1318,0.001442,0.002491,-0.7592,True
+Ablation: Stage E vs Stage B,mrr,23,0.7106,0.7623,0.0518,-0.0019,0.1137,0.102678,0.074735,0.3551,False
+Ablation: Stage E vs Stage B,map,23,0.3084,0.1368,-0.1716,-0.2728,-0.0816,0.002378,0.002671,-0.7158,True
+Ablation: Stage E vs Stage B,ndcg@10,23,0.5588,0.3191,-0.2397,-0.3604,-0.1242,0.00063,0.0011,-0.8303,True
+Ablation: Stage E vs Stage B,mean_tiou,23,0.2499,0.3686,0.1187,-0.0133,0.2602,0.11038,0.097989,0.3469,False
+Ablation: Stage E vs Stage D,recall@1,23,0.1424,0.1424,0.0,0.0,0.0,1.0,1.0,0.0,False
+Ablation: Stage E vs Stage D,recall@5,23,0.3609,0.3714,0.0104,-0.0199,0.0485,0.559623,0.465209,0.1235,False
+Ablation: Stage E vs Stage D,recall@10,23,0.3951,0.3938,-0.0013,-0.0211,0.0186,0.89638,1.0,-0.0275,False
+Ablation: Stage E vs Stage D,mrr,23,0.7609,0.7623,0.0014,0.0,0.0043,0.328183,0.317311,0.2085,False
+Ablation: Stage E vs Stage D,map,23,0.1382,0.1368,-0.0014,-0.0098,0.0065,0.751468,0.853923,-0.0669,False
+Ablation: Stage E vs Stage D,ndcg@10,23,0.3232,0.3191,-0.004,-0.0185,0.0076,0.549824,0.465209,-0.1266,False
+Ablation: Stage E vs Stage D,mean_tiou,23,0.367,0.3686,0.0016,0.0,0.0048,0.328183,0.317311,0.2085,False
