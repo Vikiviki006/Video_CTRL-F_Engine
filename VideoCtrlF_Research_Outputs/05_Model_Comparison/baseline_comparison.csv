@@ -1,5 +1,7 @@
 model_name,modality,status,embedding_dim,precision@1,precision@5,precision@10,recall@1,recall@5,recall@10,mrr,map,ndcg@10,avg_query_latency_ms,notes
 openai/clip-vit-large-patch14,Image-Text Dual Encoder,COMPLETED,768,0.6087,0.6609,0.6348,0.1304,0.4536,0.6548,0.7304,0.4099,0.5404,115.48,"Full corpus (7/7 videos, 261 frames, 23 queries)"
+google/siglip-so400m-patch14-384,Image-Text Dual Encoder,COMPLETED,1152,0.7391,0.7304,0.687,0.1817,0.4737,0.6591,0.8013,0.3928,0.5707,619.99,"Full corpus (7/7 videos, 261 frames, 23 queries)"
+google/siglip2-so400m-patch14-384,Image-Text Dual Encoder,COMPLETED,1152,0.6522,0.6783,0.6696,0.1424,0.4015,0.6862,0.7162,0.4005,0.5588,499.35,"Full corpus (7/7 videos, 261 frames, 23 queries)"
 VideoCLIP,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and fairseq/video-text dependencies unavailable in offline environment
 X-CLIP,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Video-temporal checkpoint (microsoft/xclip-*) not present in local offline HF cache
 Frozen-in-Time,Video-Text Encoder,SKIPPED,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,Checkpoint and upstream repository dependencies unavailable in offline environment

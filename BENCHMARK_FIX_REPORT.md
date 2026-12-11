@@ -45,7 +45,8 @@
 | **Enh 6: 25,000 & 50,000 scales** | Timed out (>300s at 50k; 25k blocked) | **All 5 scales (1k–50k) completed in 4m35s total** |
 | **Enh 6: 10,000 vector insert** | ~18.19s build, slower copy | **6.06s insert, 15.38s HNSW build** |
 | **Enh 3: CLIP-L/14 (261 frames)** | 156.56s image encode, no cache | **174.97s (257 new + 4 cached), cached to `.npz` for 0s re-encode** |
-| **Enh 3: SigLIP-1 (261 frames)** | Timed out at 300s, 0 progress saved | **160/261 frames encoded & checkpointed in `cache_google__siglip_so400m_patch14_384_frames.npz` before cancellation** |
+| **Enh 3: SigLIP-1 (261 frames)** | Timed out at 300s, 0 progress saved | **COMPLETED via 2-stage checkpoint resume (160 + 101 frames; 2800.73 ms/frame, 305.26s resume run)** |
+| **Enh 3: SigLIP-2 (261 frames)** | Not run (blocked behind SigLIP-1 timeout) | **COMPLETED in 34.37s (261/261 frames loaded from `cache_siglip2_frames.npz`)** |
 
 ---
 
@@ -54,8 +55,8 @@
 | Model | Status | Dim | Keyframes (Cached) | P@1 | P@5 | P@10 | R@1 | R@5 | R@10 | MRR | MAP | nDCG@10 | Total Time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `openai/clip-vit-large-patch14` | **COMPLETED** | 768 | 261 (4) | 0.6087 | 0.6609 | 0.6348 | 0.1304 | 0.4536 | 0.6548 | 0.7304 | 0.4099 | 0.5404 | 181.45 |
-| `google/siglip-so400m-patch14-384` | **PENDING (160/261 cached)** | 1152 | 261 (160) | — | — | — | — | — | — | — | — | — | — |
-| `google/siglip2-so400m-patch14-384` | **PENDING (261/261 cached)** | 1152 | 261 (261) | — | — | — | — | — | — | — | — | — | — |
+| `google/siglip-so400m-patch14-384` | **COMPLETED** | 1152 | 261 (160) | 0.7391 | 0.7304 | 0.6870 | 0.1817 | 0.4737 | 0.6591 | 0.8013 | 0.3928 | 0.5707 | 305.26 |
+| `google/siglip2-so400m-patch14-384` | **COMPLETED** | 1152 | 261 (261) | 0.6522 | 0.6783 | 0.6696 | 0.1424 | 0.4015 | 0.6862 | 0.7162 | 0.4005 | 0.5588 | 34.37 |
 | VideoCLIP / X-CLIP / Frozen-in-Time | **SKIPPED** | — | — | — | — | — | — | — | — | — | — | — | Offline cache/deps unavailable |
 
 ---
@@ -96,12 +97,11 @@
 
 ---
 
-## 9. Remaining Limitations / Pending Tasks
+## 9. Remaining Limitations
 
-1. **Enhancement 3 remaining models** (run was cancelled during `google/siglip-so400m-patch14-384` encoding):
-   - `google/siglip-so400m-patch14-384`: **160/261** keyframes are already cached in `experiments/research_eval/cache_google__siglip_so400m_patch14_384_frames.npz`; **101 frames remain** (~4.5 min on CPU).
-   - `google/siglip2-so400m-patch14-384`: **261/261** keyframes are already cached in `experiments/research_eval/cache_siglip2_frames.npz`; only query evaluation remains (~15–20s on CPU).
-2. **Downstream refresh**: Once Enhancement 3 completes, re-run `run_statistical_analysis.py`, `generate_visualizations.py`, and `generate_report.py` to include SigLIP-1 and SigLIP-2 in the charts and Word report.
+1. **CPU-only inference**: The host has no CUDA GPU (`torch 2.15.0+cpu`), so uncached 400M-parameter ViT image encoding remains compute-bound (~2.8 s/frame for SigLIP-1); caching `.npz` embeddings makes subsequent runs ~34s.
+2. **Offline video-text baselines**: `VideoCLIP`, `X-CLIP`, and `Frozen-in-Time` remain `SKIPPED` because their weights and upstream dependencies are not present in the offline HuggingFace cache.
+3. **Peak memory reporting on Windows**: `peak_memory_mb` is reported as `N/A` on CPU in `encoder_comparison.csv` where `psapi.GetProcessMemoryInfo` was not available/populated; CUDA peak VRAM is tracked automatically when a GPU is present.
 
 ---
 

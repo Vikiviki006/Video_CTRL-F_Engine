@@ -1,2 +1,4 @@
 model_name,device,batch_size,amp_enabled,num_keyframes,cache_hits,num_queries,model_load_time_s,image_encode_s,total_time_s,peak_memory_mb,status,error
 openai/clip-vit-large-patch14,cpu,16,False,261,4,23,3.548,174.969,181.445,N/A,COMPLETED,
+google/siglip-so400m-patch14-384,cpu,16,False,261,160,23,7.763,282.873,305.261,N/A,COMPLETED,
+google/siglip2-so400m-patch14-384,cpu,16,False,261,261,23,16.412,0.0,34.372,N/A,COMPLETED,

@@ -40,3 +40,15 @@ Encoder,openai/clip-vit-large-patch14,recall@10,23,0.6548,0.2805,0.5339,0.7608
 Encoder,openai/clip-vit-large-patch14,mrr,23,0.7304,0.3634,0.5787,0.8696
 Encoder,openai/clip-vit-large-patch14,map,23,0.4099,0.2586,0.3102,0.5172
 Encoder,openai/clip-vit-large-patch14,ndcg@10,23,0.5404,0.3033,0.4169,0.6599
+Encoder,google/siglip-so400m-patch14-384,recall@1,23,0.1817,0.2433,0.0941,0.2891
+Encoder,google/siglip-so400m-patch14-384,recall@5,23,0.4737,0.2828,0.3609,0.5895
+Encoder,google/siglip-so400m-patch14-384,recall@10,23,0.6591,0.3192,0.5241,0.7805
+Encoder,google/siglip-so400m-patch14-384,mrr,23,0.8013,0.3508,0.6533,0.9326
+Encoder,google/siglip-so400m-patch14-384,map,23,0.3928,0.246,0.3002,0.4965
+Encoder,google/siglip-so400m-patch14-384,ndcg@10,23,0.5707,0.3,0.4466,0.6878
+Encoder,google/siglip2-so400m-patch14-384,recall@1,23,0.1424,0.1992,0.0737,0.2304
+Encoder,google/siglip2-so400m-patch14-384,recall@5,23,0.4015,0.2849,0.2888,0.5189
+Encoder,google/siglip2-so400m-patch14-384,recall@10,23,0.6862,0.2929,0.5617,0.7972
+Encoder,google/siglip2-so400m-patch14-384,mrr,23,0.7162,0.4053,0.5487,0.8699
+Encoder,google/siglip2-so400m-patch14-384,map,23,0.4005,0.2663,0.2977,0.5112
+Encoder,google/siglip2-so400m-patch14-384,ndcg@10,23,0.5588,0.3188,0.4267,0.685
