@@ -1,0 +1,6 @@
+stage,configuration,num_queries,recall@1,recall@5,recall@10,mrr,map,ndcg@10,mean_tiou,recall@iou_0.5,avg_query_latency_ms,p95_query_latency_ms,indexing_time_s
+A,Vector only (fixed-rate 1.0s sampling),23,0.1898,0.4658,0.6533,0.7569,0.2643,0.5231,0.2964,0.2971,502.08,384.28,481.46
+B,Vector + adaptive extraction,23,0.1424,0.4015,0.6862,0.7106,0.3084,0.5588,0.2499,0.2754,546.13,487.87,530.02
+C,Vector + adaptive extraction + temporal grouping,23,0.1424,0.3609,0.3951,0.7609,0.1382,0.3232,0.367,0.4638,498.92,388.11,530.02
+D,Vector + adaptive extraction + temporal grouping + graph expansion,23,0.1424,0.3609,0.3951,0.7609,0.1382,0.3232,0.367,0.4638,537.36,395.89,531.43
+E,Complete framework (calibrated graph reranking),23,0.1424,0.3714,0.3938,0.7623,0.1368,0.3191,0.3686,0.4855,522.2,403.0,531.43
