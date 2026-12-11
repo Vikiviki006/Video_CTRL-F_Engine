@@ -1,0 +1,5 @@
+method,num_videos,num_queries,num_keyframes,recall@1,recall@5,recall@10,mrr,map,ndcg@10,mean_tiou,r@5_iou_0.3,r@5_iou_0.5,r@5_iou_0.7,avg_latency_ms
+SigLIP2_Vector_Only_D0,10,10,276,0.5786,0.9,0.9,0.8333,0.3702,0.5042,0.4529,0.9,0.8,0.4,3796.68
+SigLIP2_Graph_D2_Uncalibrated,10,10,276,0.3819,0.7333,0.9,0.7125,0.3043,0.4607,0.3473,0.7,0.7,0.3,3791.38
+SigLIP2_Graph_D2_Calibrated,10,10,276,0.5952,0.9,0.9,0.8333,0.3522,0.4872,0.4951,0.9,0.8,0.4,3795.64
+SigLIP2_Graph_D2_Calibrated_Grouped,10,10,276,0.5952,0.8119,0.8119,0.8333,0.317,0.4339,0.3932,0.8,0.3,0.2,3791.66

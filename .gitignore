@@ -44,6 +44,7 @@ data/models/
 data/pgdata/
 *.safetensors
 experiments/research_eval/*.npz
+experiments/datasets/charades_sta/
 
 # --- Generated experiment artefacts -----------------------------------------
 # Reproducible from experiments/evaluation/*.py and experiments/visualization/*.py.

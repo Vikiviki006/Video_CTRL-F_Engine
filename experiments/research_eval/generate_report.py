@@ -336,6 +336,24 @@ def main() -> None:
     _add_csv_table(doc, OUT_BASE / "09_Statistical_Analysis" / "confidence_intervals.csv", max_rows=30)
     _add_csv_table(doc, OUT_BASE / "09_Statistical_Analysis" / "significance_tests.csv", max_rows=35)
 
+    # 20B. External Benchmark Evaluation: Charades-STA (SigLIP-2 + Relational Graph)
+    doc.add_heading("20B. External Benchmark Evaluation: Charades-STA (Gao et al., ICCV 2017)", level=1)
+    doc.add_paragraph(
+        "To validate generalizability beyond the 7-video local corpus, we additionally evaluated VideoCtrl-F on a "
+        "10-video, 10-query test subset of Charades-STA (Gao et al., 'TALL: Temporal Activity Localization via Language Query', "
+        "ICCV 2017; sourced from charades-sta-test-small.csv, 276 adaptive keyframes). Charades-STA pairs indoor daily-activity "
+        "videos with natural-language sentence queries and explicit [start, end] temporal boundaries, making it a standard benchmark "
+        "for semantic video retrieval and temporal moment localization."
+    )
+    doc.add_paragraph(
+        "On Charades-STA, uncalibrated D2 graph reranking degrades Recall@1 (0.5786 -> 0.3819), MRR (0.8333 -> 0.7125), and Mean tIoU "
+        "(0.4529 -> 0.3473), confirming the score-scale mismatch observed on the 7-video corpus. Enabling calibrated SigLIP-2 relational "
+        "graph reranking (normalize_vector_scores=True, depth_decay=0.7) restores MRR=0.8333 and improves over Vector-Only D0 on both "
+        "Recall@1 (0.5786 -> 0.5952) and Mean tIoU (0.4529 -> 0.4951, +0.0422) while maintaining Recall@5_IoU0.5=0.8000."
+    )
+    _add_csv_table(doc, OUT_BASE / "12_Charades_STA_Evaluation" / "charades_sta_results.csv")
+    _add_csv_table(doc, OUT_BASE / "12_Charades_STA_Evaluation" / "charades_sta_graph_statistics.csv")
+
     # 21. Implementation Changes & Software Engineering Verification
     doc.add_heading("21. Implementation Changes & Software Engineering Verification", level=1)
     doc.add_paragraph(
