@@ -1,0 +1,2 @@
+model_name,embedding_dim,device,num_keyframes,num_queries,model_load_time_s,total_image_encode_s,ms_per_frame,avg_text_encode_ms,avg_query_latency_ms,p95_query_latency_ms,recall@1,recall@5,recall@10,mrr,map,ndcg@10,status
+openai/clip-vit-large-patch14,768,cpu,261,23,5.053,156.56,599.85,183.44,650.64,2832.5,0.1304,0.4536,0.6548,0.7304,0.4099,0.5404,EVALUATED
