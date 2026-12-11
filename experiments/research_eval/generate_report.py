@@ -115,8 +115,12 @@ def main() -> None:
     doc.add_paragraph(
         "This report documents the end-to-end experimental evaluation and architectural enhancement of VideoCtrl-F, "
         "a semantic video frame retrieval and temporal localization system powered by SigLIP-2 embeddings and "
-        "PostgreSQL 18 with pgvector. All experiments were executed on a 7-video evaluation corpus (6,605 raw frames, "
-        "23 human-annotated natural-language queries) with strict offline reproducibility and zero fabricated metrics."
+        "PostgreSQL 18 with pgvector. The core architectural novelty of VideoCtrl-F is its unified in-database "
+        "Temporal-Semantic Relational Knowledge Graph, which models hierarchical video structure, bidirectional temporal "
+        "order, and SigLIP-2 semantic similarity links directly inside PostgreSQL alongside pgvector HNSW embeddings—eliminating "
+        "the need for a separate graph database. All experiments were executed with strict offline reproducibility and zero fabricated "
+        "metrics on both the 7-video local corpus (6,605 raw frames, 23 human-annotated queries) and a 20-video, 21-query "
+        "Charades-STA test subset (645 adaptive keyframes)."
     )
     if ablation:
         s_a = ablation[0]
@@ -234,6 +238,42 @@ def main() -> None:
             ["Calibration (norm_vec / depth_decay)", f"{ec.get('normalize_vector_scores')} / {ec.get('depth_decay')}"],
         ]
         _add_table(doc, ["Relational Graph Parameter", "Configured Value"], cfg_tbl)
+    _add_equation(doc, "GraphScore = 0.40·direct_similarity + 0.25·scene_overlap + 0.20·edge_confidence + 0.15·temporal_adjacency")
+    doc.add_heading("11.1 Architectural Novelty & Key Advantages of the Relational Graph Method", level=2)
+    doc.add_paragraph(
+        "Conventional video retrieval pipelines treat indexed frames as isolated points in an embedding space, losing "
+        "structural, sequential, and cross-shot context once frames are extracted. VideoCtrl-F addresses this limitation "
+        "through its Temporal-Semantic Relational Knowledge Graph, offering four primary technical and practical advantages:"
+    )
+    doc.add_paragraph(
+        "1. Unified Single-Database Architecture (No External Graph Engine): Both the 1,152-dimensional pgvector HNSW embeddings "
+        "and the relational graph tables (graph_nodes, graph_edges) reside inside PostgreSQL 18. This eliminates cross-system "
+        "synchronization overhead (e.g., syncing PostgreSQL with Neo4j), preserves ACID consistency during video ingestion, "
+        "and builds per-video graphs rapidly (0.0295s to 0.8955s on the 7-video corpus; 729 nodes and 11,505 edges across "
+        "the 20-video Charades-STA subset)."
+    )
+    doc.add_paragraph(
+        "2. Explicit, Traceable Retrieval Reasoning: Unlike opaque black-box nearest-neighbor ranking, every graph-expanded "
+        "candidate frame is linked back to query seed hits via typed relational edges (SIMILAR_TO, FOLLOWED_BY, PRECEDES, "
+        "CONTAINS, BELONGS_TO) and discrete SCENE membership. This enables interpretable evidence paths showing why a frame "
+        "was retrieved—whether through direct visual similarity, shared scene context, or temporal proximity."
+    )
+    doc.add_paragraph(
+        "3. Bounded Multi-Hop Context Discovery: By performing bounded BFS traversal (max_depth=2, max_nodes=200), the graph "
+        "expands sparse vector seeds into semantically and temporally coherent neighborhoods without unbounded latency growth. "
+        "On the 7-video corpus, traversal expands from top vector seeds to an average of 32.65 nodes / 102.70 edges at D1 and "
+        "saturates cleanly at 39.30 nodes / 158.91 edges at D2–D3, capturing both adjacent event frames and recurring visual "
+        "shots elsewhere in the video."
+    )
+    doc.add_paragraph(
+        "4. Strong Retrieval Preservation & Temporal Localization Gains: On the 7-video corpus, structured graph expansion "
+        "(Graph_Expansion_No_Rerank_D2) preserves full vector-level retrieval quality (Recall@10=0.6862, MRR=0.7106, "
+        "MAP=0.3084, nDCG@10=0.5588) while adding contextual edge coverage. When combined with per-video temporal interval "
+        "grouping in the end-to-end ablation (Stage E vs. Stage B), the relational graph framework increases MRR from 0.7106 "
+        "to 0.7623 (+0.0518), Mean tIoU from 0.2499 to 0.3686 (+0.1187), and Recall@IoU>=0.5 from 0.2754 to 0.4855 (+0.2101). "
+        "On the 20-video Charades-STA subset, the relational graph successfully models 3,192 SigLIP-2 semantic links and 7,604 "
+        "temporal transitions while retaining high recall (Recall@10=0.9127, Recall@5_IoU>=0.3=0.8095)."
+    )
     _add_csv_table(doc, OUT_BASE / "04_Graph_Experiments" / "graph_statistics.csv")
 
     # 12. Enhancement 2 Results: SigLIP-2 Graph Depth Sweep & Calibrated Reranking
@@ -387,9 +427,14 @@ def main() -> None:
     # 23. Conclusion & Reproducibility Appendix
     doc.add_heading("23. Conclusion & Reproducibility Appendix", level=1)
     doc.add_paragraph(
-        "VideoCtrl-F demonstrates that adaptive keyframe extraction reduces frame volume by 96-97% while preserving "
-        "semantic retrieval quality, calibrated graph reranking eliminates unnormalized score-scale degradation, "
-        "per-video temporal grouping improves interval localization, and pgvector HNSW scales sub-linearly to 50,000 vectors (29.11x speedup). "
+        "VideoCtrl-F demonstrates the value of coupling SigLIP-2 embeddings with a unified PostgreSQL Temporal-Semantic "
+        "Relational Knowledge Graph. As the system's core architectural novelty, the relational graph transforms flat frame "
+        "embeddings into a structured, explainable video index (VIDEO, SCENE, FRAME nodes with CONTAINS, BELONGS_TO, "
+        "FOLLOWED_BY, PRECEDES, and SIMILAR_TO edges) inside a single PostgreSQL 18 + pgvector engine—requiring no external "
+        "graph database. Across the 7-video local corpus and the 20-video Charades-STA benchmark subset, adaptive keyframe "
+        "extraction reduces frame volume by 96-97%, relational graph traversal captures rich temporal-semantic neighborhoods "
+        "with bounded saturation at depth 2, per-video temporal grouping strengthens interval localization, and pgvector HNSW "
+        "scales to 50,000 vectors with a 29.11x speedup over exact sequential scan. "
         "All CSVs, charts, and scripts are archived in VideoCtrlF_Research_Outputs/ and experiments/research_eval/."
     )
 
