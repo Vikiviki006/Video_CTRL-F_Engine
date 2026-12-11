@@ -208,33 +208,64 @@ def main() -> None:
     _add_figure(doc, OUT_BASE / "10_Visualizations" / "threshold_sensitivity.png",
                 "Figure 10.2: Threshold sensitivity sweep (0.04 to 0.12) vs. selected keyframe count.")
 
-    # 11. Enhancement 2: Temporal-Semantic Knowledge Graph Construction
-    doc.add_heading("11. Enhancement 2: Temporal-Semantic Knowledge Graph Construction", level=1)
+    # 11. Enhancement 2: SigLIP-2 Temporal-Semantic Relational Knowledge Graph Construction
+    doc.add_heading("11. Enhancement 2: SigLIP-2 Temporal-Semantic Relational Knowledge Graph Construction", level=1)
     doc.add_paragraph(
-        "Each indexed video constructs a relational graph in PostgreSQL (graph_nodes and graph_edges) with "
-        "VIDEO, SCENE, and FRAME nodes linked by CONTAINS, BELONGS_TO, FOLLOWED_BY, PRECEDES, and SIMILAR_TO edges "
-        "(cosine similarity >= 0.80, top-K=5 per frame)."
+        "Each indexed video constructs a relational knowledge graph in PostgreSQL (graph_nodes and graph_edges) "
+        "grounded in 1,152-dimensional L2-normalized SigLIP-2 keyframe embeddings. Across the 7-video corpus (261 keyframes), "
+        "the graph comprises 285 total nodes (7 VIDEO, 17 SCENE, 261 FRAME) and 1,919 total edges: 539 structural edges "
+        "(CONTAINS, BELONGS_TO), 512 bidirectional temporal edges (FOLLOWED_BY, PRECEDES within temporal_window=5.0s; "
+        "scene grouping window=3.0s), and 872 SigLIP-2 semantic SIMILAR_TO edges (cosine similarity >= 0.80, top-K=5 per frame, "
+        "capped at 20,000 edges/video). Multi-hop BFS expansion defaults to max_depth=2, max_nodes=200, and candidate_multiplier=3."
     )
+    graph_cfg_path = OUT_BASE / "04_Graph_Experiments" / "graph_configuration.json"
+    if graph_cfg_path.exists():
+        gcfg = json.loads(graph_cfg_path.read_text(encoding="utf-8"))
+        rw = gcfg.get("ranking_weights", {})
+        ec = gcfg.get("enhanced_calibration", {})
+        cfg_tbl = [
+            ["Node Types", ", ".join(gcfg.get("node_types", []))],
+            ["Edge Types", ", ".join(gcfg.get("edge_types", []))],
+            ["SigLIP-2 SIMILAR_TO Threshold / Top-K", f"{gcfg.get('graph_similarity_threshold')} / top-{gcfg.get('graph_similar_top_k')}"],
+            ["Scene / Temporal Window (s)", f"{gcfg.get('graph_scene_window_seconds')}s / {gcfg.get('temporal_window_seconds')}s"],
+            ["Traversal Bounds (depth / nodes / mult)", f"{gcfg.get('graph_max_depth_default')} / {gcfg.get('graph_max_nodes')} / {gcfg.get('graph_candidate_multiplier')}x"],
+            ["Fusion Weights (alpha, beta, gamma, delta)", f"{rw.get('alpha_vector')}, {rw.get('beta_graph')}, {rw.get('gamma_temporal')}, {rw.get('delta_confidence')}"],
+            ["Graph Sub-Weights (direct, scene, edge, temp)", f"{rw.get('a_direct')}, {rw.get('a_scene')}, {rw.get('a_edge_conf')}, {rw.get('a_temporal')}"],
+            ["Calibration (norm_vec / depth_decay)", f"{ec.get('normalize_vector_scores')} / {ec.get('depth_decay')}"],
+        ]
+        _add_table(doc, ["Relational Graph Parameter", "Configured Value"], cfg_tbl)
     _add_csv_table(doc, OUT_BASE / "04_Graph_Experiments" / "graph_statistics.csv")
 
-    # 12. Enhancement 2 Results: Graph Depth Sweep & Calibrated Reranking
-    doc.add_heading("12. Enhancement 2 Results: Graph Depth Sweep & Calibrated Reranking", level=1)
+    # 12. Enhancement 2 Results: SigLIP-2 Graph Depth Sweep & Calibrated Reranking
+    doc.add_heading("12. Enhancement 2 Results: SigLIP-2 Graph Depth Sweep & Calibrated Reranking", level=1)
     doc.add_paragraph(
-        "To resolve the score-scale mismatch in graph_ranking_service.py, we introduced per-query min-max normalization "
-        "of vector_score (normalize_vector_scores=True) and hop-distance exponential decay (depth_decay=0.7):"
+        "To resolve the score-scale mismatch in graph_ranking_service.py (where raw SigLIP-2 cosine similarities of ~0.05-0.25 "
+        "were overwhelmed by graph scores of ~0.40-0.95), we introduced per-query min-max normalization of vector_score "
+        "(normalize_vector_scores=True) and hop-distance exponential decay (depth_decay=0.7):"
     )
     _add_equation(doc, "FinalScore = α·v_norm + β·(g · γ_decay^depth) + γ·t + δ·c")
+    doc.add_paragraph(
+        "Evaluation Comparison: In the depth sweep, Depth_1 expands 32.65 nodes / 102.70 edges on average (Recall@5=0.4072, MRR=0.7055), "
+        "Depth_2 expands 39.30 nodes / 158.91 edges (Recall@5=0.4072, MRR=0.7055, avg_latency=855.0ms), and Depth_3 saturates at the same "
+        "39.30 nodes. In reranking comparison, uncalibrated D2 reranking degrades Recall@1 (0.1424 -> 0.1281), MRR (0.7106 -> 0.6737), "
+        "MAP (0.3084 -> 0.2497), and nDCG@10 (0.5588 -> 0.5026), whereas calibrated D2 reranking restores Recall@1=0.1424, MRR=0.7055, "
+        "MAP=0.2937, and nDCG@10=0.5388. When combined with temporal grouping (Stage E vs. Stage B in Section 17), the SigLIP-2 relational "
+        "graph improves MRR from 0.7106 to 0.7623 (+0.0518), Mean tIoU from 0.2499 to 0.3686 (+0.1187), and Recall@IoU>=0.5 from 0.2754 to 0.4855 (+0.2101)."
+    )
     _add_csv_table(doc, OUT_BASE / "04_Graph_Experiments" / "graph_depth_results.csv")
     _add_csv_table(doc, OUT_BASE / "04_Graph_Experiments" / "graph_reranking_results.csv")
     _add_figure(doc, OUT_BASE / "10_Visualizations" / "graph_depth_comparison.png",
-                "Figure 12.1: Graph traversal depth sweep (D0-D3) and reranking calibration comparison.")
+                "Figure 12.1: SigLIP-2 graph traversal depth sweep (D0-D3) and reranking calibration comparison.")
 
-    # 13. Enhancement 3: Vision-Language Encoder Comparison
-    doc.add_heading("13. Enhancement 3: Vision-Language Encoder Comparison", level=1)
+    # 13. Enhancement 3: Vision-Language Encoder Comparison & SigLIP-2 Evaluation
+    doc.add_heading("13. Enhancement 3: Vision-Language Encoder Comparison & SigLIP-2 Evaluation", level=1)
     doc.add_paragraph(
         "Three local vision-language encoders were evaluated on the identical 261 baseline keyframes and 23 queries: "
         "openai/clip-vit-large-patch14 (768-dim), google/siglip-so400m-patch14-384 (1152-dim), and "
-        "google/siglip2-so400m-patch14-384 (1152-dim)."
+        "google/siglip2-so400m-patch14-384 (1152-dim). SigLIP-2 achieves the highest Recall@10 (0.6862 vs. 0.6591 for SigLIP-1 "
+        "and 0.6548 for CLIP-L/14), while SigLIP-1 leads on Precision@1 (0.7391), Recall@5 (0.4737), and MRR (0.8013), and CLIP-L/14 "
+        "has the lowest CPU per-frame encoding latency (680.81 ms/frame). Pairing SigLIP-2 with the calibrated relational graph and "
+        "temporal grouping (Stage E) further elevates MRR to 0.7623 and Mean tIoU to 0.3686."
     )
     _add_csv_table(doc, OUT_BASE / "05_Model_Comparison" / "encoder_comparison.csv")
     _add_figure(doc, OUT_BASE / "10_Visualizations" / "model_comparison.png",
@@ -286,14 +317,15 @@ def main() -> None:
         doc.add_paragraph("[database_configuration.txt PENDING]")
 
     # 19. Enhancement 6 Results: Exact vs. HNSW Scalability Benchmark
-    doc.add_heading("19. Enhancement 6 Results: Exact vs. HNSW Scalability Benchmark (1k–100k Vectors)", level=1)
+    doc.add_heading("19. Enhancement 6 Results: Exact vs. HNSW Scalability Benchmark (1k–50k Vectors)", level=1)
     doc.add_paragraph(
         "Exact sequential cosine scan and pgvector HNSW (m=16, ef_construction=64, ef_search=40) were benchmarked "
-        "on 1,152-dimensional L2-normalized vectors across 1,000 to 100,000 vectors."
+        "on 1,152-dimensional L2-normalized vectors across 1,000 to 50,000 vectors, with EXPLAIN (ANALYZE, FORMAT JSON) "
+        "verifying Seq Scan vs. Index Scan(idx_bench_hnsw) at every scale."
     )
     _add_csv_table(doc, OUT_BASE / "08_Scalability" / "scalability_results.csv")
     _add_figure(doc, OUT_BASE / "10_Visualizations" / "scalability_comparison.png",
-                "Figure 19.1: Exact vs. HNSW query latency and storage growth from 1,000 to 100,000 vectors.")
+                "Figure 19.1: Exact vs. HNSW query latency and storage growth from 1,000 to 50,000 vectors.")
 
     # 20. Statistical Significance & Confidence Interval Analysis
     doc.add_heading("20. Statistical Significance & Confidence Interval Analysis", level=1)
@@ -326,7 +358,7 @@ def main() -> None:
     doc.add_paragraph(
         "VideoCtrl-F demonstrates that adaptive keyframe extraction reduces frame volume by 96-97% while preserving "
         "semantic retrieval quality, calibrated graph reranking eliminates unnormalized score-scale degradation, "
-        "per-video temporal grouping improves interval localization, and pgvector HNSW scales sub-linearly to 100,000 vectors. "
+        "per-video temporal grouping improves interval localization, and pgvector HNSW scales sub-linearly to 50,000 vectors (29.11x speedup). "
         "All CSVs, charts, and scripts are archived in VideoCtrlF_Research_Outputs/ and experiments/research_eval/."
     )
 
